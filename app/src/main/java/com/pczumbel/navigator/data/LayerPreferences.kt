@@ -3,6 +3,7 @@ package com.pczumbel.navigator.data
 import android.content.Context
 import com.pczumbel.navigator.map.LayerSource
 import com.pczumbel.navigator.map.MapLayers
+import com.pczumbel.navigator.map.ScaleMode
 
 /**
  * Remembers the chosen layers across restarts. SharedPreferences rather than DataStore:
@@ -28,6 +29,10 @@ class LayerPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_CAVES_VISIBLE, true)
         set(value) = prefs.edit().putBoolean(KEY_CAVES_VISIBLE, value).apply()
 
+    var scaleMode: ScaleMode
+        get() = ScaleMode.entries.firstOrNull { it.name == prefs.getString(KEY_SCALE, null) } ?: ScaleMode.RULER
+        set(value) = prefs.edit().putString(KEY_SCALE, value.name).apply()
+
     var mapyApiKey: String
         get() = prefs.getString(KEY_MAPY_API_KEY, "") ?: ""
         set(value) = prefs.edit().putString(KEY_MAPY_API_KEY, value).apply()
@@ -40,6 +45,7 @@ class LayerPreferences(context: Context) {
         const val KEY_BASE = "base"
         const val KEY_OVERLAYS = "overlays"
         const val KEY_CAVES_VISIBLE = "caves_visible"
+        const val KEY_SCALE = "scale_mode"
         const val KEY_MAPY_API_KEY = "mapy_api_key"
     }
 }

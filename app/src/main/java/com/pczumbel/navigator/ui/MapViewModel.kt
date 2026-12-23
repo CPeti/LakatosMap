@@ -24,6 +24,7 @@ import com.pczumbel.navigator.map.CameraState
 import com.pczumbel.navigator.map.LayerSource
 import com.pczumbel.navigator.map.MapLayers
 import com.pczumbel.navigator.map.MapyKey
+import com.pczumbel.navigator.map.ScaleMode
 import com.pczumbel.navigator.route.TourSolver
 import com.pczumbel.navigator.tiles.TilePack
 import com.pczumbel.navigator.tiles.TilePackDownloader
@@ -187,6 +188,14 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     // ---- layers and downloads --------------------------------------------------------------
+    var scaleMode by mutableStateOf(layerPrefs.scaleMode)
+        private set
+
+    fun chooseScale(mode: ScaleMode) {
+        scaleMode = mode
+        layerPrefs.scaleMode = mode
+    }
+
     var baseLayer by mutableStateOf(layerPrefs.base())
         private set
     var overlayLayers by mutableStateOf(layerPrefs.overlays())

@@ -1,6 +1,7 @@
 package com.pczumbel.navigator.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,11 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -26,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pczumbel.navigator.map.LayerSource
 import com.pczumbel.navigator.map.MapLayers
+import com.pczumbel.navigator.map.ScaleMode
 
 @Composable
 fun LayersSheet(
@@ -33,6 +37,8 @@ fun LayersSheet(
     selectedOverlays: List<LayerSource>,
     onBaseSelected: (LayerSource) -> Unit,
     onOverlayToggled: (LayerSource, Boolean) -> Unit,
+    scaleMode: ScaleMode,
+    onChooseScale: (ScaleMode) -> Unit,
     showCaveNames: Boolean,
     onToggleCaveNames: (Boolean) -> Unit,
     onDownloadArea: () -> Unit,
@@ -96,6 +102,24 @@ fun LayersSheet(
         ) {
             Switch(checked = showCaveNames, onCheckedChange = onToggleCaveNames)
             Text("Cave names", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+        }
+
+        Spacer(Modifier.height(24.dp))
+        GroupLabel("Distance scale")
+        Text(
+            "Rings are circles of equal distance around your position.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ScaleMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = mode == scaleMode,
+                    onClick = { onChooseScale(mode) },
+                    label = { Text(mode.label) },
+                    shape = CircleShape,
+                )
+            }
         }
 
         Spacer(Modifier.height(24.dp))

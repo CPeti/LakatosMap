@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,8 +64,11 @@ import com.pczumbel.navigator.map.EventLayer
 import com.pczumbel.navigator.map.LayerController
 import com.pczumbel.navigator.map.MapLayers
 import com.pczumbel.navigator.map.MapyKey
+import com.pczumbel.navigator.map.RangeRingsOverlay
 import com.pczumbel.navigator.map.RouteLayer
+import com.pczumbel.navigator.map.ScaleMode
 import com.pczumbel.navigator.map.applyCamera
+import com.pczumbel.navigator.map.metresPerPixel
 import com.pczumbel.navigator.map.rememberMapViewWithLifecycle
 import com.pczumbel.navigator.tiles.DownloadState
 import kotlinx.coroutines.delay
@@ -233,6 +237,20 @@ fun MapScreen(
             locationOverlay.disableFollowLocation()
             mapView.overlays.remove(locationOverlay)
         }
+    }
+
+    // Before the cave layer, and overlays draw in the order they were added: rings go under markers.
+    val rings = remember(mapView) {
+        RangeRingsOverlay(context) { locationOverlay.myLocation }.also { mapView.overlays.add(it) }
+    }
+    LaunchedEffect(rings, vm.scaleMode) {
+        rings.isEnabled = vm.scaleMode == ScaleMode.RINGS
+        mapView.invalidate()
+    }
+    // Below setBase, which changes the tile size this is worked out from.
+    var groundScale by remember { mutableDoubleStateOf(0.0) }
+    LaunchedEffect(mapView, camera.lat, camera.zoom, vm.baseLayer) {
+        groundScale = metresPerPixel(camera.lat, camera.zoom)
     }
 
     val caveLayer = remember(mapView) { CaveLayer(mapView, iconFactory) }
@@ -496,39 +514,52 @@ fun MapScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // Search results need the room, and an open cave's sheet would half cover the buttons.
-                if (searchTarget == null && selectedCave == null) MapSideButtons(
-                    busy = vm.fetchingCaves || vm.routing,
-                    showEvents = competitionMode,
-                    eventMode = eventMode,
-                    plannerOpen = vm.plannerOpen,
-                    cavesVisible = vm.cavesVisible,
-                    locateMode = vm.locateMode,
-                    onLayers = { showLayersSheet = true },
-                    onEvents = {
-                        // Opens straight into the active event's editor when there is one.
-                        editingEventId = activeEventId
-                        showEventSheet = true
-                    },
-                    onDirections = { vm.togglePlanner() },
-                    onToggleCaves = { vm.toggleCavesVisible() },
-                    onLocate = {
-                        if (!vm.hasLocationPermission) {
-                            permissionLauncher.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                                ),
-                            )
-                        } else {
-                            vm.locateMode = when (vm.locateMode) {
-                                LocateMode.OFF -> LocateMode.FOLLOW
-                                LocateMode.FOLLOW -> LocateMode.FOLLOW_ROTATE
-                                LocateMode.FOLLOW_ROTATE -> LocateMode.OFF
+                if (searchTarget == null && selectedCave == null) Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 4.dp)) {
+                    if (vm.scaleMode != ScaleMode.OFF && groundScale > 0) {
+                        ScaleButton(
+                            mode = vm.scaleMode,
+                            metresPerPixel = groundScale,
+                            hasPosition = vm.lastFix != null,
+                            onSwitch = {
+                                vm.chooseScale(if (vm.scaleMode == ScaleMode.RINGS) ScaleMode.RULER else ScaleMode.RINGS)
+                            },
+                            modifier = Modifier.align(Alignment.BottomStart),
+                        )
+                    }
+                    MapSideButtons(
+                        busy = vm.fetchingCaves || vm.routing,
+                        showEvents = competitionMode,
+                        eventMode = eventMode,
+                        plannerOpen = vm.plannerOpen,
+                        cavesVisible = vm.cavesVisible,
+                        locateMode = vm.locateMode,
+                        onLayers = { showLayersSheet = true },
+                        onEvents = {
+                            // Opens straight into the active event's editor when there is one.
+                            editingEventId = activeEventId
+                            showEventSheet = true
+                        },
+                        onDirections = { vm.togglePlanner() },
+                        onToggleCaves = { vm.toggleCavesVisible() },
+                        onLocate = {
+                            if (!vm.hasLocationPermission) {
+                                permissionLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                                    ),
+                                )
+                            } else {
+                                vm.locateMode = when (vm.locateMode) {
+                                    LocateMode.OFF -> LocateMode.FOLLOW
+                                    LocateMode.FOLLOW -> LocateMode.FOLLOW_ROTATE
+                                    LocateMode.FOLLOW_ROTATE -> LocateMode.OFF
+                                }
                             }
-                        }
-                    },
-                    modifier = Modifier.align(Alignment.End).padding(end = 8.dp, bottom = 4.dp),
-                )
+                        },
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    )
+                }
 
                 vm.message?.let { StatusMessage(it) }
 
@@ -664,6 +695,8 @@ fun MapScreen(
                     }
                 },
                 onOverlayToggled = vm::setOverlay,
+                scaleMode = vm.scaleMode,
+                onChooseScale = vm::chooseScale,
                 showCaveNames = showCaveNames,
                 onToggleCaveNames = { vm.settings.showCaveNames.set(it) },
                 onDownloadArea = {

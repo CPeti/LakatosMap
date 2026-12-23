@@ -91,6 +91,12 @@ competition mode is on. They sit in the same column as the cards, above them, so
 pushes them up rather than covering them. The layers sheet also has cave names and *Download map
 for offline use*. With caves hidden, a selected cave is still drawn.
 
+### Distance scale
+
+Bottom left: a **ruler**, or **rings** of equal distance round your position. Tap it to switch; the
+layers sheet can also turn it off. Both take the ground size of a pixel from osmdroid's `TileSystem`,
+which already includes each layer's tile scale (`map/MapScale.kt`).
+
 ### Cave name labels
 
 osmdroid has no marker-label concept, so the name is rendered into the icon bitmap itself

@@ -1,6 +1,7 @@
 package com.pczumbel.navigator.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -22,12 +24,14 @@ import androidx.compose.material.icons.rounded.LocationSearching
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -39,13 +43,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pczumbel.navigator.R
+import com.pczumbel.navigator.map.ScaleMode
+import com.pczumbel.navigator.map.ringSpacing
+import com.pczumbel.navigator.map.roundDistanceLabel
+import com.pczumbel.navigator.map.roundDistanceWithin
 import com.pczumbel.navigator.tiles.DownloadState
 import com.pczumbel.navigator.ui.theme.mapColors
 
@@ -170,6 +182,45 @@ fun StatusMessage(message: String) {
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
+    }
+}
+
+/** The map's scale. Tapping it switches between the ruler and rings round your position. */
+@Composable
+fun ScaleButton(mode: ScaleMode, metresPerPixel: Double, hasPosition: Boolean, onSwitch: () -> Unit, modifier: Modifier = Modifier) {
+    val density = LocalDensity.current.density
+    val rings = mode == ScaleMode.RINGS
+    val metres = if (rings) ringSpacing(metresPerPixel, density) else roundDistanceWithin(110 * density * metresPerPixel)
+    Surface(
+        onClick = onSwitch,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = 4.dp,
+        modifier = modifier.semantics { contentDescription = if (rings) "Switch to ruler" else "Switch to distance rings" },
+    ) {
+        if (rings) {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.TrackChanges, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    if (hasPosition) roundDistanceLabel(metres) else "No position yet",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        } else {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text(roundDistanceLabel(metres), style = MaterialTheme.typography.titleSmall)
+                val colour = LocalContentColor.current
+                Canvas(Modifier.width((metres / metresPerPixel / density).dp).height(6.dp)) {
+                    val line = 2.dp.toPx()
+                    val half = line / 2
+                    // Ends measured to the outside of the ticks, which is the full distance.
+                    drawLine(colour, Offset(0f, size.height - half), Offset(size.width, size.height - half), line)
+                    drawLine(colour, Offset(half, 0f), Offset(half, size.height), line)
+                    drawLine(colour, Offset(size.width - half, 0f), Offset(size.width - half, size.height), line)
+                }
+            }
+        }
     }
 }
 
