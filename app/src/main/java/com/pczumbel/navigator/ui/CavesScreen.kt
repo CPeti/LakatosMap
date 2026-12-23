@@ -41,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,9 +62,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
@@ -149,11 +145,14 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
             else CavesViewModel.Origin(mapVm.camera.lat, mapVm.camera.lon, false),
         )
     }
-    // A changed search or filter starts from the top; coming back from a cave does not. Follows the
-    // filter of the list on screen, not the one just chosen: scrolling before the new results are
-    // in would be undone when they arrive, as the list then holds on to the row it was showing.
-    LaunchedEffect(Unit) {
-        snapshotFlow { listing?.filter }.filterNotNull().distinctUntilChanged().drop(1).collect { listState.scrollToItem(0) }
+    // A changed search, filter or sort starts from the top; coming back from a cave does not. Keyed
+    // on the filter of the list on screen, so it runs once the new list is in place: any earlier, and
+    // the list would follow the cave that used to be first to wherever it is now.
+    var shownFilter by remember { mutableStateOf<CaveFilter?>(null) }
+    LaunchedEffect(listing?.filter) {
+        val now = listing?.filter ?: return@LaunchedEffect
+        if (shownFilter != null && shownFilter != now) listState.scrollToItem(0)
+        shownFilter = now
     }
 
     TabScaffold(
