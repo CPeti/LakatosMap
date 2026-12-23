@@ -375,12 +375,12 @@ fun VisitScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onOpenCave: 
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
         ) {
-            Text(v.title.ifBlank { v.caveName }, style = MaterialTheme.typography.headlineSmall)
+            if (v.title.isNotBlank()) Text(v.title, style = MaterialTheme.typography.headlineSmall)
             LinkRow(listOfNotNull(v.caveName, v.settlement).joinToString(" · ")) { onOpenCave(v.caveKey) }
             v.companions.ifBlank { null }?.let { KeyValue("With", it) }
             v.minutesUnderground?.let { KeyValue("Underground", formatMinutes(it)) }
             v.rating?.let { KeyValue("Rating", "★".repeat(it) + "☆".repeat(5 - it)) }
-            if (v.photoNames.isNotEmpty()) Gallery(v.photoNames.map(logbook::photo), caption = "your photos")
+            if (v.photoNames.isNotEmpty()) Gallery(v.photoNames.map(logbook::photo), caption = null)
             if (v.report.isNotBlank()) {
                 SelectionContainer {
                     Text(v.report, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 16.dp))

@@ -68,7 +68,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
@@ -80,6 +82,7 @@ class CavesViewModel(app: Application) : AndroidViewModel(app) {
     data class Origin(val lat: Double, val lon: Double, val isMyLocation: Boolean)
 
     data class Listing(
+        val filter: CaveFilter,
         val caves: List<CatalogueCave>,
         val visited: Set<String>,
         val wished: Set<String>,
@@ -115,7 +118,7 @@ class CavesViewModel(app: Application) : AndroidViewModel(app) {
         if (caves == null) return@combine null
         val visited = visits.flatMapTo(HashSet()) { it.caveKeys }
         val wished = wishes.mapTo(HashSet()) { it.caveKey }
-        Listing(filterCaves(caves, filter, visited, wished, from.lat, from.lon), visited, wished, from)
+        Listing(filter, filterCaves(caves, filter, visited, wished, from.lat, from.lon), visited, wished, from)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val settlements = combine(container.catalogue.caves, filter) { caves, _ ->
@@ -151,9 +154,11 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
             else CavesViewModel.Origin(mapVm.camera.lat, mapVm.camera.lon, false),
         )
     }
-    // A changed search or filter starts from the top; coming back from a cave does not.
+    // A changed search or filter starts from the top; coming back from a cave does not. Follows the
+    // filter of the list on screen, not the one just chosen: scrolling before the new results are
+    // in would be undone when they arrive, as the list then holds on to the row it was showing.
     LaunchedEffect(Unit) {
-        snapshotFlow { filter }.drop(1).collect { listState.scrollToItem(0) }
+        snapshotFlow { listing?.filter }.filterNotNull().distinctUntilChanged().drop(1).collect { listState.scrollToItem(0) }
     }
 
     Scaffold(

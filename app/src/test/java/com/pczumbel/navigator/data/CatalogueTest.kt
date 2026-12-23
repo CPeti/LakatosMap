@@ -68,6 +68,13 @@ class CatalogueTest {
         assertEquals(listOf("Ariadne-barlangrendszer"), names(CaveFilter("4840-1")))
     }
 
+    @Test fun exactNumberComesFirst() {
+        val list = buildCatalogue(
+            listOf(RegisterCave("4840-10", "Aaa"), RegisterCave("4840-1", "Zzz")), emptyList(), emptyList(),
+        )
+        assertEquals("Zzz", filterCaves(list, CaveFilter("4840-1"), emptySet(), emptySet(), 0.0, 0.0).first().name)
+    }
+
     @Test fun filtersAndSorts() {
         assertEquals(listOf("Pál-völgyi-barlang", "Ariadne-barlangrendszer"), names(CaveFilter(minLengthM = 1000, sort = CaveSort.LENGTH)))
         assertEquals(listOf("Ariadne-barlangrendszer", "Pál-völgyi-barlang"), names(CaveFilter(minVerticalM = 100, sort = CaveSort.DEPTH)))

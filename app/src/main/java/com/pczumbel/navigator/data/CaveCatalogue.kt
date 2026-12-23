@@ -141,9 +141,13 @@ fun filterCaves(
     val byName = compareBy<CatalogueCave>({ !it.named }, { it.sortName })
     val order: Comparator<CatalogueCave> = when (filter.sort) {
         CaveSort.NAME ->
-            // While searching, caves whose name starts with the text come before mere mentions.
+            // While searching: the cave with exactly that number, then names starting with the text,
+            // then mere mentions.
             if (needle.isEmpty()) byName
-            else compareBy<CatalogueCave> { !it.sortName.startsWith(needle) }.then(byName)
+            else compareBy<CatalogueCave>(
+                { c -> c.ref == null || foldAccents(c.ref) != needle },
+                { !it.sortName.startsWith(needle) },
+            ).then(byName)
         CaveSort.LENGTH -> compareByDescending<CatalogueCave> { it.lengthM ?: 0.0 }.then(byName)
         CaveSort.DEPTH -> compareByDescending<CatalogueCave> { it.verticalM ?: 0.0 }.then(byName)
         CaveSort.DISTANCE -> {

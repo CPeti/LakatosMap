@@ -1,7 +1,51 @@
 # LakatosMap
 
-Offline orienteering helper for cave-entrance score events. Android only.
-See [PLAN.md](PLAN.md) for the phase roadmap.
+Offline map, cave register and logbook for caving in Hungary. Android only. It began as an
+orienteering helper for cave-entrance score events; that part is still here, behind
+*More → Competition mode*. [PLAN.md](PLAN.md) is the original roadmap from that time.
+
+## Layout
+
+| Tab | What it's for |
+|---|---|
+| **Map** | Caves, directions, layers, position |
+| **Caves** | The national cave register: search, filter, sort, a page per cave |
+| **Logbook** | Your visits, the caves you've been to, want-to-visit list |
+| **More** | Offline maps, offline mode, Mapy.com key, cave data update, competition mode |
+
+`AppContainer` holds the single instances. `MapViewModel` belongs to the activity, not the map
+screen: switching tabs destroys the MapView, but not the route, the open cave or a running fetch,
+and other tabs use it to send the map somewhere. In `MapScreen` **the order of the effects
+matters** (camera, base layer, cave query; locate, then moves) — the comments there say why.
+
+## Cave register
+
+`data/CaveRegister.kt` has the full list of the national register: 4,263 caves with length, depth,
+settlement, protection and access. It ships in the APK and *More → Update cave data* refreshes it;
+the newer copy wins. Regenerate the bundled one with `python tools/update_bundled_register.py`. A
+page whose row count doesn't match the total it states is refused, so a cut-off response can't
+replace a good list.
+
+`data/CaveCatalogue.kt` joins it with the OSM entrances on the cadastral number. The register
+publishes no coordinates, so only about 1,410 of its caves are on the map, mostly the bigger ones
+(382 of the 440 that are 50 m or longer). For the rest you can enter a position by hand. About 590
+OSM entrances match no register cave and are listed as "Map only".
+
+## Logbook
+
+Visits (date, title, report, companions, time underground, rating, photos), the want-to-visit list
+and hand-entered positions live in `logbook.db`, apart from the cave data, which is replaced on
+every update. They refer to a cave by cadastral number (`Cave.key`), so a visit counts for every
+entrance of the cave. Visited caves are purple on the map.
+
+This is the only data in the app that can't be downloaded again:
+
+- **Export / import** (Logbook ⋮) writes a zip of `logbook.json` and the photos. Importing merges,
+  and the more recently edited copy of a visit wins.
+- **Google backup** covers the logbook and events but not photos: it stops above 25 MB.
+- Room's schema is exported to `app/schemas`. Changing an entity needs a migration.
+
+*Import from events* turns caves ticked off in competition events into visits.
 
 ## Status
 
@@ -32,14 +76,11 @@ Not yet exercised: MBTiles side-loading (no `.mbtiles` file to hand).
 
 ## Controls
 
-Settings and one-off actions live in the **options menu** (⋮, top right): download this
-area, fetch cave entrances, offline maps, plus two checkboxes — *Show cave names* and
-*Offline mode*. Next to the menu is **search**.
-
-Things toggled while looking at the map are **side buttons** (bottom right): map layers,
-show/hide caves (persisted), and locate. They sit in the same column as the cave/route
-cards, above them, so an open card pushes them up rather than covering them. With caves
-hidden, a cave selected from search is still drawn.
+The search bar is at the top of the map. Things toggled while looking at the map are **side
+buttons** (bottom right): map layers, directions, show/hide caves, locate, and events when
+competition mode is on. They sit in the same column as the cards, above them, so an open card
+pushes them up rather than covering them. The layers sheet also has cave names and *Download map
+for offline use*. With caves hidden, a selected cave is still drawn.
 
 ### Cave name labels
 
@@ -55,7 +96,7 @@ placement pass, which is only worth it if it proves annoying in the field.
 
 ## Search
 
-Magnifier in the top bar. Matches on name and `ref`, ranked by prefix match first and then
+The bar at the top of the map. Matches on name and `ref`, ranked by prefix match first and then
 distance from your position (falling back to map centre), showing distance per hit.
 
 Matching normalises **both** accents and punctuation — `data/CaveSearch.kt`. Both halves are
@@ -91,7 +132,7 @@ the desktop engine, and 13.0 km / 2 h 43 min / ↑210 m on the phone with wifi o
 Routing data comes in **fixed 5°×5° tiles** — the only size it exists in. Hungary needs two:
 `E15_N45` (~124 MB: west incl. Budapest, Buda Hills, Pilis, Bakony, Mecsek) and `E20_N45`
 (~65 MB: east incl. Bükk, Aggtelek). They live in *Offline maps → Routing data*, each area
-card says whether offline routing is ready there, and *Download this area* offers the tile
+card says whether offline routing is ready there, and *Download map for offline use* offers the tile
 the area falls in (ticked by default).
 
 `RouteService` routes **offline whenever every waypoint's tile is installed** (bounding box
@@ -116,11 +157,14 @@ the content only scrolls, so reading at half height never jumps the sheet. Below
 
 The register publishes no coordinates (cave locations are withheld deliberately), so it can't add
 caves to the map: the map shows the ~2,050 entrances that are mapped in OSM, out of the register's
-5,000+.
+4,263.
 
-## Event mode
+## Competition mode
 
-**Event** side button (flag). An event is a named set of points — catalogue caves and/or custom
+Off by default; switch it on under *More*. Switching it off exits the active event but keeps all
+events.
+
+**Events** side button (flag). An event is a named set of points — catalogue caves and/or custom
 locations — plus a **start spot** and a *finish back at the start* switch. Events live in their
 own database (`events.db`), so creating them never touched the cave catalogue's schema.
 
@@ -167,7 +211,7 @@ persists across restarts (`SharedPreferences`), and attribution follows the acti
 | Turistautak colour | overlay | ✅ |
 | Waymarked Trails | overlay | ❌ |
 
-"Download this area" covers the base map **and** every enabled overlay, sequentially, with
+"Download map for offline use" covers the base map **and** every enabled overlay, sequentially, with
 per-layer progress. Layers whose operators forbid bulk download are skipped, and the sheet
 says so explicitly ("Not downloadable, will be blank offline: …") rather than letting you
 discover it in a forest.
@@ -192,8 +236,9 @@ It is a small volunteer-run server (map by Kolesár) — download modest areas o
 
 ## Cave entrances
 
-The fetch button offers two scopes: **this view** or **all of Hungary** (~7,800 raw nodes →
-**2,048 after clipping to the border**, ~2 MB, ~15 s, one-off).
+*More → Update cave data* refetches **all of Hungary** (~7,800 raw nodes → **about 2,050 after
+clipping to the border**, ~2 MB, ~15 s); *Refresh cave entrances here* in the layers sheet does just
+the current view, and also works abroad.
 
 Below zoom 14 (`CLUSTER_BELOW_ZOOM`) nearby caves merge into numbered clusters; tapping one
 zooms to fit its members. Clustering is a fixed grid in world-pixel space (~50 dp cells), so
@@ -239,8 +284,8 @@ never on a timer; a 429 or 504 is surfaced to the user as "wait a minute and ret
 
 The APK ships a snapshot of all Hungarian entrances (`assets/caves_hu.json`, ~720 kB raw,
 ~90 kB compressed in the APK), loaded on first launch into an empty catalogue, so a fresh
-install has caves without any network. An existing catalogue is never overwritten; "Fetch
-cave entrances…" still refreshes from Overpass. Regenerate the snapshot before each release:
+install has caves without any network. An existing catalogue is never overwritten; *Update
+cave data* still refreshes from Overpass. Regenerate the snapshot before each release:
 
 ```
 python tools/update_bundled_caves.py

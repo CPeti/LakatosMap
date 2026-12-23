@@ -360,7 +360,7 @@ fun CaveSheet(
 
 /** Horizontal strip of register photos; tapping one opens a full-screen swipeable viewer. */
 @Composable
-fun Gallery(images: List<Any>, caption: String = "national cave register") {
+fun Gallery(images: List<Any>, caption: String? = "national cave register") {
     var openAt by remember { mutableStateOf<Int?>(null) }
     Spacer(Modifier.height(12.dp))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -378,7 +378,7 @@ fun Gallery(images: List<Any>, caption: String = "national cave register") {
         }
     }
     Text(
-        "${images.size} photo${if (images.size == 1) "" else "s"} · $caption",
+        listOfNotNull("${images.size} photo${if (images.size == 1) "" else "s"}", caption).joinToString(" · "),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp),
