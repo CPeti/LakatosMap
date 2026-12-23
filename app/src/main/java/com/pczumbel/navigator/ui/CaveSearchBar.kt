@@ -114,6 +114,7 @@ fun CaveSearchBar(
                                 Column(Modifier.weight(1f)) {
                                     Text(hit.cave.displayName, style = MaterialTheme.typography.bodyLarge)
                                     val subtitle = listOfNotNull(
+                                        hit.partOf,
                                         hit.cave.registerRef,
                                         hit.cave.entranceType?.takeIf { it != "cave_entrance" },
                                         if (hit.entrances > 1) "${hit.entrances} entrances" else null,

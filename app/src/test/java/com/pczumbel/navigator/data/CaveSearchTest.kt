@@ -27,6 +27,11 @@ class CaveSearchTest {
         assertEquals(7L, search("4840-1", entrance(7, "Ariadne", "4840-1")).single().cave.id)
     }
 
+    @Test fun findsEntrancesByTheirCavesRegisterName() {
+        val index = CaveSearchIndex(listOf(entrance(1, "Indikációs-barlang", "4840-1")), mapOf(1L to "Ariadne-barlangrendszer"))
+        assertEquals("Ariadne-barlangrendszer", index.search("ariadne", 47.5, 19.0).single().partOf)
+    }
+
     @Test fun mergesSameNamedEntrancesOfOneCave() {
         val hit = search(
             "var", entrance(1, "Vár-barlang"), entrance(2, "Vár-barlang", "4762-1", 47.501), entrance(3, "Vár-barlang", lat = 47.502),

@@ -104,7 +104,13 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Every entrance on the map, ready to search; null until the catalogue has loaded. */
     val searchIndex: StateFlow<CaveSearchIndex?> = container.catalogue.caves
-        .map { caves -> caves?.let { CaveSearchIndex(it.flatMap(CatalogueCave::entrances)) } }
+        .map { caves ->
+            caves?.let {
+                val names = HashMap<Long, String>()
+                for (c in it) if (c.inRegister) c.entrances.forEach { e -> names[e.id] = c.name }
+                CaveSearchIndex(it.flatMap(CatalogueCave::entrances), names)
+            }
+        }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 

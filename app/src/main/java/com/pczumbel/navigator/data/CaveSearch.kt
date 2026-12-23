@@ -23,15 +23,27 @@ fun foldAccents(text: String): String {
     return buildString(plain.length) { plain.forEach { if (it.isLetterOrDigit()) append(it.lowercaseChar()) } }
 }
 
-/** [entrances] counts the same-named entrances this row stands for. */
-data class CaveHit(val cave: Cave, val distanceMetres: Double, val entrances: Int = 1)
+/**
+ * [entrances] counts the same-named entrances this row stands for. [partOf] is the cave's name in
+ * the register where the entrance goes by another one.
+ */
+data class CaveHit(val cave: Cave, val distanceMetres: Double, val entrances: Int = 1, val partOf: String? = null)
 
-/** The entrances with their names already folded, which is nearly all the work of a search. */
-class CaveSearchIndex(caves: List<Cave>) {
+/**
+ * The entrances with their names already folded, which is nearly all the work of a search.
+ * [registerNames] is by entrance id: none of the Ariadne system's entrances is called Ariadne.
+ */
+class CaveSearchIndex(caves: List<Cave>, registerNames: Map<Long, String> = emptyMap()) {
 
-    private class Entry(val cave: Cave, val name: String, val ref: String?)
+    private class Entry(val cave: Cave, val name: String, val ref: String?, val partOf: String?) {
+        val foldedPartOf = partOf?.let(::foldAccents)
+    }
 
-    private val entries = caves.map { Entry(it, foldAccents(it.displayName), it.registerRef?.let(::foldAccents)) }
+    private val entries = caves.map { cave ->
+        val name = foldAccents(cave.displayName)
+        val partOf = registerNames[cave.id]?.takeIf { foldAccents(it) != name }
+        Entry(cave, name, cave.registerRef?.let(::foldAccents), partOf)
+    }
 
     val size: Int get() = entries.size
 
@@ -48,8 +60,10 @@ class CaveSearchIndex(caves: List<Cave>) {
             val rank = when {
                 e.name.startsWith(needle) -> 0
                 e.ref != null && e.ref.startsWith(needle) -> 1
-                needle in e.name -> 2
-                e.ref != null && needle in e.ref -> 3
+                e.foldedPartOf != null && e.foldedPartOf.startsWith(needle) -> 2
+                needle in e.name -> 3
+                e.foldedPartOf != null && needle in e.foldedPartOf -> 4
+                e.ref != null && needle in e.ref -> 5
                 else -> return@mapNotNull null
             }
             Match(rank, haversineMetres(fromLat, fromLon, e.cave.lat, e.cave.lon), e)
@@ -75,7 +89,7 @@ class CaveSearchIndex(caves: List<Cave>) {
                 if (group.best.entry.ref == null && m.entry.ref != null) group.best = m
             }
         }
-        return rows.take(limit).map { CaveHit(it.best.entry.cave, it.best.distance, it.count) }
+        return rows.take(limit).map { CaveHit(it.best.entry.cave, it.best.distance, it.count, it.best.entry.partOf) }
     }
 
     private companion object {
