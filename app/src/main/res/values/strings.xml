@@ -511,4 +511,51 @@
         <item quantity="one">%1$d point · %2$d visited</item>
         <item quantity="other">%1$d points · %2$d visited</item>
     </plurals>
+
+    <!-- Expedition caves (hse-montenegro.org) -->
+    <string name="hse_name">Hungarian Speleo Expedition Montenegro</string>
+    <string name="hse_short">HSE Montenegro</string>
+    <string name="hse_group">Expedition caves</string>
+    <string name="hse_toggle">Montenegro caves</string>
+    <string name="hse_toggle_about">Caves of the Hungarian expedition in Lovćen, on the map and in the lists</string>
+    <string name="hse_download">Download caves</string>
+    <string name="hse_download_about">From hse-montenegro.org, less than 1 MB</string>
+    <string name="hse_sync">Sync caves</string>
+    <string name="hse_failed">Couldn’t sync: %s</string>
+    <string name="hse_status">hse-montenegro.org answered with error %d.</string>
+    <string name="hse_unreadable">hse-montenegro.org has changed, and the app can’t read it any more.</string>
+    <string name="hse_save_failed">the caves could not be saved.</string>
+    <string name="hse_open_page">Open on hse-montenegro.org</string>
+    <string name="hse_exploration">Exploration</string>
+    <string name="hse_features">Features</string>
+    <string name="hse_zone">Zone</string>
+    <string name="hse_entrance_elevation">Entrance elevation</string>
+    <string name="hse_discovered">Discovered</string>
+    <string name="hse_area_code">Area code</string>
+    <string name="hse_type">Type</string>
+    <string name="hse_approach">Getting there</string>
+    <string name="hse_science">Scientific notes</string>
+    <string name="hse_to_check">To be checked</string>
+    <string name="hse_partial">Partly explored</string>
+    <string name="hse_partial_surveyed">Partly explored, surveyed</string>
+    <string name="hse_explored">Explored</string>
+    <string name="hse_explored_surveyed">Explored and surveyed</string>
+    <string name="hse_snow">Snow</string>
+    <string name="hse_ice">Ice</string>
+    <string name="hse_meander">Tight meander</string>
+    <string name="hse_vertical">Vertical</string>
+    <string name="hse_horizontal">Horizontal</string>
+    <string name="hse_fossil">Fossil passages</string>
+    <string name="hse_seasonal">Seasonally active passages</string>
+    <string name="hse_active">Permanently active passages</string>
+    <string name="hse_no_rope">No rope needed</string>
+    <string name="hse_breakdown">Breakdown</string>
+    <string name="hse_lake">Lake</string>
+    <string name="hse_ponor">Ponor</string>
+    <string name="hse_debris">Debris</string>
+    <string name="coverage_adriatic">Montenegro with Lovćen, and the southern Adriatic coast</string>
+    <plurals name="hse_synced">
+        <item quantity="one">%1$d cave, synced %2$s</item>
+        <item quantity="other">%1$d caves, synced %2$s</item>
+    </plurals>
 </resources>

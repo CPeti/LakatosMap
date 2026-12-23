@@ -6,11 +6,13 @@ import com.pczumbel.navigator.R
 import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.osmdroid.util.BoundingBox
 
-class CaveRepository(context: Context) {
+/** Every known entrance: those from OSM, stored here, and the expedition's while they are switched on. */
+class CaveRepository(context: Context, private val expedition: ExpeditionCaves) {
 
     private val appContext = context.applicationContext
 
@@ -22,16 +24,21 @@ class CaveRepository(context: Context) {
 
     private val dao = db.caveDao()
 
-    fun observeAll(): Flow<List<Cave>> = dao.observeAll()
+    fun observeAll(): Flow<List<Cave>> = combine(dao.observeAll(), expedition.shown) { osm, hse -> osm + hse }
 
     fun observeCount(): Flow<Int> = dao.observeCount()
 
     fun observeInBox(box: BoundingBox): Flow<List<Cave>> =
-        dao.observeInBox(box.latSouth, box.latNorth, box.lonWest, box.lonEast)
+        combine(
+            dao.observeInBox(box.latSouth, box.latNorth, box.lonWest, box.lonEast),
+            expedition.shown,
+        ) { osm, hse ->
+            osm + hse.filter { it.lat in box.latSouth..box.latNorth && it.lon in box.lonWest..box.lonEast }
+        }
 
     suspend fun all(): List<Cave> = dao.all()
 
-    suspend fun byId(id: Long): Cave? = dao.byId(id)
+    suspend fun byId(id: Long): Cave? = dao.byId(id) ?: expedition.byId(id)
 
     /**
      * First run: load the Hungarian cave catalogue shipped in the APK (assets/caves_hu.json,

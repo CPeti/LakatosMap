@@ -51,24 +51,34 @@ data class Cave(
         runCatching { tagJson.decodeFromString(TAG_MAP, it) }.getOrNull()
     } ?: emptyMap()
 
-    /** The register number, whichever tag it ended up in. */
+    /** The national register's number, whichever tag it ended up in. */
     val registerRef: String?
-        get() = (caveRef?.takeIf { it.isNotBlank() } ?: ref?.takeIf { it.isNotBlank() })
+        get() = if (isExpedition) null else (caveRef?.takeIf { it.isNotBlank() } ?: ref?.takeIf { it.isNotBlank() })
             // A few nodes have it as "Kataszteri szám: 4422-55".
             ?.let { CADASTRAL.find(it)?.value ?: it.trim() }
 
     /**
      * What visits are stored under: the cadastral number, which all entrances of one cave share
-     * and which outlives OSM edits, or the node id when there is none.
+     * and which outlives OSM edits, or the node id when there is none. Expedition caves have
+     * their id on that site.
      */
-    val key: String get() = registerRef ?: osmKey(id)
+    val key: String get() = pageRef ?: osmKey(id)
     val keys: List<String> get() = listOf(key, osmKey(id)).distinct()
 
+    /** What [Cadastre] finds the cave's page by. */
+    val pageRef: String? get() = if (isExpedition) caveRef else registerRef
+
+    /** The number to show: cadastral, or the expedition's own code. */
+    val number: String? get() = if (isExpedition) ref else registerRef
+
+    /** From [ExpeditionCaves] rather than OSM. */
+    val isExpedition: Boolean get() = id <= EXPEDITION_BASE
+
     /** Placed by the user ([CavePosition]) rather than mapped in OSM. */
-    val isCustomPosition: Boolean get() = id <= CUSTOM_POSITION_BASE
+    val isCustomPosition: Boolean get() = id in (EXPEDITION_BASE + 1)..CUSTOM_POSITION_BASE
 
     /** A stand-in for an event's custom location, not a cave at all. */
-    val isEventLocation: Boolean get() = id < 0 && !isCustomPosition
+    val isEventLocation: Boolean get() = id < 0 && id > CUSTOM_POSITION_BASE
 
     /** What to show when OSM has no name — unnamed entrances are common. */
     val displayName: String
@@ -79,6 +89,10 @@ data class Cave(
     companion object {
         private val CADASTRAL = Regex("\\d{4}-\\d+")
         private const val CUSTOM_POSITION_BASE = -1_000_000_000_000L
+        // Below any custom position, and still exact as a JavaScript number, for the 3D map.
+        private const val EXPEDITION_BASE = -1_000_000_000_000_000L
+
+        fun expeditionId(entranceId: Long): Long = EXPEDITION_BASE - entranceId
 
         /** Stable and unique per cadastral number, and clear of OSM ids and event points. */
         fun customPositionId(ref: String): Long {

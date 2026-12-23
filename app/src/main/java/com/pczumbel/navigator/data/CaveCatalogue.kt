@@ -30,6 +30,11 @@ data class CatalogueCave(
     val inRegister: Boolean,
     val entrances: List<Cave>,
 ) {
+    val isExpedition: Boolean get() = ExpeditionCaves.owns(key)
+
+    /** What [Cadastre] finds the cave's page by. */
+    val pageRef: String? get() = if (isExpedition) key else ref
+
     /** Every key a visit or wish for this cave may have been stored under. */
     val keys: List<String> = (listOf(key) + entrances.flatMap { it.keys }).distinct()
 
@@ -79,7 +84,7 @@ fun buildCatalogue(
         val cave = group.firstOrNull { !it.name.isNullOrBlank() } ?: group.first()
         CatalogueCave(
             key = key,
-            ref = cave.registerRef,
+            ref = cave.number,
             name = cave.displayName,
             named = !cave.name.isNullOrBlank(),
             lengthM = cave.length?.toDoubleOrNull(),
@@ -197,6 +202,14 @@ fun registerLabel(hu: String): String = when (hu) {
     "NP Igazgatóság" -> str(R.string.reg_park)
     "Hatóság" -> str(R.string.reg_authority)
     "Kutatási engedélyek száma" -> str(R.string.reg_permits)
+    "Vert. kit." -> str(R.string.reg_vertical)
+    "Bejárat tszf. magassága" -> str(R.string.hse_entrance_elevation)
+    "Felfedezés éve" -> str(R.string.hse_discovered)
+    "Területkód" -> str(R.string.hse_area_code)
+    "Típus" -> str(R.string.hse_type)
+    "Leírás" -> str(R.string.tag_description)
+    "Megközelítés" -> str(R.string.hse_approach)
+    "Tudományos jegyzetek" -> str(R.string.hse_science)
     "Szinonímák" -> str(R.string.reg_synonyms)
     "Denevér korlátozás" -> str(R.string.reg_bats)
     "Maximális csoportlétszám" -> str(R.string.reg_group_size)

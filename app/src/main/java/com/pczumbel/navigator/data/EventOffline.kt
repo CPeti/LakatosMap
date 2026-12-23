@@ -36,7 +36,7 @@ object EventOffline {
         val refs = mutableListOf<Pair<String, String>>() // ref to display name
         var noRef = 0
         for (p in points) {
-            val ref = p.caveId?.let { lookup(it) }?.registerRef
+            val ref = p.caveId?.let { lookup(it) }?.pageRef
             if (ref == null) noRef++ else refs += ref to p.name
         }
         return refs to noRef

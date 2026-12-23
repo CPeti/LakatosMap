@@ -6,6 +6,7 @@ import com.pczumbel.navigator.data.CaveCatalogue
 import com.pczumbel.navigator.data.CaveRegister
 import com.pczumbel.navigator.data.CaveRepository
 import com.pczumbel.navigator.data.EventRepository
+import com.pczumbel.navigator.data.ExpeditionCaves
 import com.pczumbel.navigator.data.LayerPreferences
 import com.pczumbel.navigator.data.LogbookRepository
 import com.pczumbel.navigator.tiles.TilePackRepository
@@ -20,7 +21,8 @@ class AppContainer(context: Context) {
 
     val settings = AppSettings(context)
     val layerPrefs = LayerPreferences(context)
-    val caves by lazy { CaveRepository(context) }
+    val expedition by lazy { ExpeditionCaves(context.applicationContext, settings.expeditionCaves.flow, scope) }
+    val caves by lazy { CaveRepository(context, expedition) }
     val events by lazy { EventRepository(context) }
     val register by lazy { CaveRegister(context) }
     val logbook by lazy { LogbookRepository(context.applicationContext) }

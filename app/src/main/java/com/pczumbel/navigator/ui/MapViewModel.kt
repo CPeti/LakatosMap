@@ -181,6 +181,27 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
+    // ---- expedition caves --------------------------------------------------------------------
+    val expedition = container.expedition.synced
+    var syncingExpedition by mutableStateOf(false)
+        private set
+    var expeditionError by mutableStateOf<String?>(null)
+        private set
+
+    /** The first download also switches the caves on: that is what it's for. */
+    fun syncExpedition() {
+        if (syncingExpedition) return
+        syncingExpedition = true
+        expeditionError = null
+        viewModelScope.launch {
+            val first = !container.expedition.hasData()
+            container.expedition.sync()
+                .onSuccess { if (first) settings.expeditionCaves.set(true) }
+                .onFailure { expeditionError = str(R.string.hse_failed, it.reason()) }
+            syncingExpedition = false
+        }
+    }
+
     // ---- logbook ---------------------------------------------------------------------------
     private val logbook = container.logbook
     val visits = logbook.visits.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -451,6 +472,15 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 if (!on && activeId.value != null) {
                     setActiveEvent(null)
                     select(null)
+                }
+            }
+        }
+        viewModelScope.launch {
+            settings.expeditionCaves.flow.collect { on ->
+                if (!on) {
+                    if (selectedCave?.isExpedition == true) select(null)
+                } else if (!container.expedition.hasData()) {
+                    syncExpedition()
                 }
             }
         }

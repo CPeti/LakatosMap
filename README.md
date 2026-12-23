@@ -337,6 +337,18 @@ python tools/update_bundled_caves.py
 
 It runs the same query and the same border clip as the in-app "All of Hungary" fetch.
 
+### Expedition caves (Montenegro)
+
+*More → Expedition caves* adds the ~430 caves of the Hungarian Speleo Expedition Montenegro
+(hse-montenegro.org, Lovćen). Off by default; switching it on downloads them the first time, and
+*Sync caves* replaces the saved copy. See `data/ExpeditionCaves.kt`.
+
+- The site has no API. The list is the GeoJSON inside its public `/map/` page, one request per sync.
+  A cave's description, photos and survey maps come from its own page when it is opened, and are
+  cached like register pages. If the site is redesigned, syncing fails and the saved copy stays.
+- They live in `files/hse_montenegro.json`, not in the cave database, and `CaveRepository` mixes
+  them in while the switch is on. Visits are stored under `hse:<cave id>`.
+
 ## Position and orientation
 
 The locate button cycles **off → follow → follow + rotate**, like every other map app.

@@ -14,11 +14,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -45,7 +47,10 @@ import com.pczumbel.navigator.R
 import com.pczumbel.navigator.Strings
 import com.pczumbel.navigator.data.AppSettings
 import com.pczumbel.navigator.map.MapyKey
+import com.pczumbel.navigator.plural
 import com.pczumbel.navigator.str
+import java.text.DateFormat
+import java.util.Date
 
 /** Settings and one-off actions: everything not needed while looking at the map. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,6 +80,21 @@ fun MoreScreen(vm: MapViewModel, onOpenPacks: () -> Unit) {
                 ) { vm.updateCaveData() }
                 if (vm.fetchingCaves) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
 
+            }
+            SettingsGroup(str(R.string.hse_group)) {
+                val synced by vm.expedition.collectAsStateWithLifecycle()
+                ToggleRow(Icons.Rounded.Terrain, str(R.string.hse_toggle), str(R.string.hse_toggle_about), vm.settings.expeditionCaves)
+                ActionRow(
+                    Icons.Rounded.Download, str(if (synced == null) R.string.hse_download else R.string.hse_sync),
+                    when {
+                        vm.syncingExpedition -> str(R.string.updating)
+                        else -> vm.expeditionError ?: synced?.let {
+                            val date = DateFormat.getDateInstance(DateFormat.MEDIUM, Strings.locale).format(Date(it.atMs))
+                            plural(R.plurals.hse_synced, it.caveCount, date)
+                        } ?: str(R.string.hse_download_about)
+                    },
+                ) { vm.syncExpedition() }
+                if (vm.syncingExpedition) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
             SettingsGroup(str(R.string.competition)) {
                 ToggleRow(

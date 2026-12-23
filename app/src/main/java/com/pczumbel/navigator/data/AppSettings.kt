@@ -22,5 +22,7 @@ class AppSettings(context: Context) {
     /** Orienteering events: the flag button, event mode and "Add to event". Off = none of it shows. */
     val competitionMode = Toggle("competition_mode", false)
     val offlineOnly = Toggle("offline_only", false)
+    /** The caves of [ExpeditionCaves], everywhere caves are shown. */
+    val expeditionCaves = Toggle("expedition_caves", false)
     val showCaveNames = Toggle("show_cave_names", false)
 }

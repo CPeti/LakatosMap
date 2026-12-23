@@ -510,4 +510,51 @@
         <item quantity="one">%1$d pont · %2$d érintve</item>
         <item quantity="other">%1$d pont · %2$d érintve</item>
     </plurals>
+
+    <!-- Expedition caves (hse-montenegro.org) -->
+    <string name="hse_name">Hungarian Speleo Expedition Montenegro</string>
+    <string name="hse_short">HSE Montenegro</string>
+    <string name="hse_group">Expedíciós barlangok</string>
+    <string name="hse_toggle">Montenegrói barlangok</string>
+    <string name="hse_toggle_about">A magyar expedíció barlangjai a Lovćenben, a térképen és a listákban</string>
+    <string name="hse_download">Barlangok letöltése</string>
+    <string name="hse_download_about">A hse-montenegro.org oldalról, 1 MB alatt</string>
+    <string name="hse_sync">Barlangok szinkronizálása</string>
+    <string name="hse_failed">Nem sikerült szinkronizálni: %s</string>
+    <string name="hse_status">a hse-montenegro.org hibát adott vissza (%d).</string>
+    <string name="hse_unreadable">a hse-montenegro.org megváltozott, az app már nem tudja olvasni.</string>
+    <string name="hse_save_failed">a barlangokat nem sikerült menteni.</string>
+    <string name="hse_open_page">Megnyitás a hse-montenegro.org oldalon</string>
+    <string name="hse_exploration">Feltártság</string>
+    <string name="hse_features">Tulajdonságok</string>
+    <string name="hse_zone">Zóna</string>
+    <string name="hse_entrance_elevation">Bejárat tszf. magassága</string>
+    <string name="hse_discovered">Felfedezés éve</string>
+    <string name="hse_area_code">Területkód</string>
+    <string name="hse_type">Típus</string>
+    <string name="hse_approach">Megközelítés</string>
+    <string name="hse_science">Tudományos jegyzetek</string>
+    <string name="hse_to_check">Megnézendő</string>
+    <string name="hse_partial">Részlegesen feltárt</string>
+    <string name="hse_partial_surveyed">Részlegesen feltárt, felmérve</string>
+    <string name="hse_explored">Feltárt</string>
+    <string name="hse_explored_surveyed">Feltárt, felmérve</string>
+    <string name="hse_snow">Hó</string>
+    <string name="hse_ice">Jég</string>
+    <string name="hse_meander">Szűk meander</string>
+    <string name="hse_vertical">Vertikális</string>
+    <string name="hse_horizontal">Horizontális</string>
+    <string name="hse_fossil">Fosszilis járatrészek</string>
+    <string name="hse_seasonal">Időszakosan aktív járatrészek</string>
+    <string name="hse_active">Állandóan aktív járatrészek</string>
+    <string name="hse_no_rope">Kötéltechnika nélkül járható</string>
+    <string name="hse_breakdown">Omladék</string>
+    <string name="hse_lake">Tó</string>
+    <string name="hse_ponor">Víznyelő</string>
+    <string name="hse_debris">Törmelék</string>
+    <string name="coverage_adriatic">Montenegró a Lovćennel és az Adria déli partvidéke</string>
+    <plurals name="hse_synced">
+        <item quantity="one">%1$d barlang, szinkronizálva: %2$s</item>
+        <item quantity="other">%1$d barlang, szinkronizálva: %2$s</item>
+    </plurals>
 </resources>

@@ -34,6 +34,8 @@ data class CadastreEntry(
     /** Full-size photo URLs from the register's gallery. Default keeps older cached entries readable. */
     val images: List<String> = emptyList(),
     val fetchedAtEpochMs: Long,
+    /** Titled texts, on expedition pages. */
+    val sections: List<CadastreField> = emptyList(),
 )
 
 object Cadastre {
@@ -60,22 +62,30 @@ object Cadastre {
     /**
      * Fetch from the register and refresh the cache. Fails (rather than returning junk) when the
      * page has no "Kataszteri szám" row, which is what an unknown number produces.
+     *
+     * [ref] can also be the key of an expedition cave, whose page is on another site but is
+     * fetched, cached and shown the same way.
      */
     suspend fun fetch(ref: String): Result<CadastreEntry> = withContext(Dispatchers.IO) {
         runCatching {
-            val url = pageUrl(ref)
+            val expedition = ExpeditionCaves.owns(ref)
+            val url = if (expedition) ExpeditionCaves.pageUrl(ref) else pageUrl(ref)
             val connection = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 20_000
                 readTimeout = 30_000
                 setRequestProperty("User-Agent", USER_AGENT)
             }
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                error(str(R.string.register_status, connection.responseCode))
+                error(str(if (expedition) R.string.hse_status else R.string.register_status, connection.responseCode))
             }
             val html = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             connection.disconnect()
-            val entry = parse(html, ref, url, System.currentTimeMillis())
-                ?: error(str(R.string.register_no_entry, ref))
+            val now = System.currentTimeMillis()
+            val entry = if (expedition) {
+                ExpeditionCaves.parsePage(html, ref, now) ?: error(str(R.string.hse_unreadable))
+            } else {
+                parse(html, ref, url, now) ?: error(str(R.string.register_no_entry, ref))
+            }
             cacheFile(ref)?.writeText(json.encodeToString(CadastreEntry.serializer(), entry))
             entry
         }

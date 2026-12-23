@@ -43,7 +43,7 @@ class CaveSearchIndex(caves: List<Cave>, registerNames: Map<Long, String> = empt
     private val entries = caves.map { cave ->
         val name = foldAccents(cave.displayName)
         val partOf = registerNames[cave.id]?.takeIf { foldAccents(it) != name }
-        Entry(cave, name, cave.registerRef?.let(::foldAccents), partOf)
+        Entry(cave, name, cave.number?.let(::foldAccents), partOf)
     }
 
     val size: Int get() = entries.size

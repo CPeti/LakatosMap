@@ -268,7 +268,7 @@ private fun CaveRow(cave: CatalogueCave, visited: Boolean, wished: Boolean, dist
             Text(cave.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
-                    cave.settlement ?: if (cave.inRegister) null else str(R.string.map_only),
+                    cave.settlement ?: if (cave.inRegister) null else str(if (cave.isExpedition) R.string.hse_short else R.string.map_only),
                     distance?.let { str(R.string.distance_away, formatDistance(it)) },
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,

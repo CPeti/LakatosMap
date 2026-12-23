@@ -73,7 +73,7 @@ fun CaveDetailScreen(
     val visits by mapVm.visits.collectAsStateWithLifecycle()
     val wishes by mapVm.wishes.collectAsStateWithLifecycle()
     val cave = remember(caves, caveKey) { caves?.firstOrNull { caveKey in it.keys } }
-    val register = rememberRegister(cave?.ref)
+    val register = rememberRegister(cave?.pageRef)
     var positioning by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -99,7 +99,7 @@ fun CaveDetailScreen(
         ) {
             Text(cave.name, style = MaterialTheme.typography.headlineMedium)
             Text(
-                listOfNotNull(cave.ref, cave.settlement, if (cave.inRegister) null else str(R.string.not_in_register))
+                listOfNotNull(cave.ref, cave.settlement, if (cave.inRegister) null else str(if (cave.isExpedition) R.string.hse_name else R.string.not_in_register))
                     .joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -151,8 +151,11 @@ fun CaveDetailScreen(
             val mine = visits.filter { v -> v.caveKeys.any { it in cave.keys } }
             if (mine.isNotEmpty()) VisitsSection(mine, onOpenVisit)
 
-            (register as? RegisterState.Loaded)?.entry?.images?.takeIf { it.isNotEmpty() }?.let { Gallery(it) }
-            if (cave.ref != null) RegisterSection(cave.ref, register)
+            (register as? RegisterState.Loaded)?.entry?.images?.takeIf { it.isNotEmpty() }?.let {
+                Gallery(it, str(if (cave.isExpedition) R.string.hse_short else R.string.gallery_caption))
+            }
+            if (cave.isExpedition) cave.mainEntrance?.let { ExpeditionSection(it, register) }
+            else if (cave.ref != null) RegisterSection(cave.ref, register)
 
             if (cave.entrances.size > 1) {
                 SectionTitle(str(R.string.entrances_title, cave.entrances.size))
@@ -167,7 +170,7 @@ fun CaveDetailScreen(
                     )
                 }
             }
-            cave.mainEntrance?.let { OsmSection(it, it.tags) }
+            cave.mainEntrance?.takeUnless { it.isExpedition }?.let { OsmSection(it, it.tags) }
         }
 
         if (positioning) {

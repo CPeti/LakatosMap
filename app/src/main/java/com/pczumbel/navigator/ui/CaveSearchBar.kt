@@ -114,7 +114,8 @@ fun CaveSearchBar(
                                     Text(hit.cave.displayName, style = MaterialTheme.typography.bodyLarge)
                                     val subtitle = listOfNotNull(
                                         hit.partOf,
-                                        hit.cave.registerRef,
+                                        hit.cave.number,
+                                        if (hit.cave.isExpedition) str(R.string.hse_short) else null,
                                         hit.cave.entranceType?.takeIf { it != "cave_entrance" }?.let { entranceLabel(hit.cave.tags, it) },
                                         if (hit.entrances > 1) plural(R.plurals.entrances, hit.entrances) else null,
                                     ).joinToString(" · ")

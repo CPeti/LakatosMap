@@ -25,11 +25,12 @@ import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.formatBytes
 
 /** Approximate sizes, for the confirmation text before the real Content-Length is known. */
-internal val ROUTING_DATA_SIZES = mapOf("E15_N45" to "~124 MB", "E20_N45" to "~65 MB")
+internal val ROUTING_DATA_SIZES = mapOf("E15_N45" to "~124 MB", "E20_N45" to "~65 MB", "E15_N40" to "~53 MB")
 
 private val KNOWN_COVERAGE = mapOf(
     "E15_N45" to R.string.coverage_west,
     "E20_N45" to R.string.coverage_east,
+    "E15_N40" to R.string.coverage_adriatic,
 )
 
 @Composable

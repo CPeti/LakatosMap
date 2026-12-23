@@ -97,7 +97,10 @@ import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.Cadastre
 import com.pczumbel.navigator.data.CadastreEntry
 import com.pczumbel.navigator.data.Cave
+import com.pczumbel.navigator.data.ExpeditionCaves
 import com.pczumbel.navigator.data.Visit
+import com.pczumbel.navigator.data.explorationLabel
+import com.pczumbel.navigator.data.featureLabel
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.protectionLabel
 import com.pczumbel.navigator.data.registerLabel
@@ -184,7 +187,7 @@ fun CaveSheet(
     modifier: Modifier = Modifier,
 ) {
     val tags = cave.tags
-    val ref = if (isCatalogueCave) cave.registerRef else null
+    val ref = if (isCatalogueCave) cave.pageRef else null
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
 
@@ -265,7 +268,7 @@ fun CaveSheet(
                             listOfNotNull(
                                 if (isCatalogueCave) entranceLabel(tags, cave.entranceType) else str(R.string.event_location),
                                 if (visited == true || visits.isNotEmpty()) str(R.string.visited) else null,
-                                ref,
+                                if (isCatalogueCave) cave.number else null,
                                 distanceMetres?.let { str(R.string.distance_away, formatDistance(it)) },
                             ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
@@ -348,9 +351,11 @@ fun CaveSheet(
             ) {
                 if (visits.isNotEmpty()) VisitsSection(visits, onOpenVisit)
                 (register as? RegisterState.Loaded)?.entry?.images?.takeIf { it.isNotEmpty() }?.let { images ->
-                    Gallery(images)
+                    Gallery(images, str(if (cave.isExpedition) R.string.hse_short else R.string.gallery_caption))
                 }
-                if (isCatalogueCave) {
+                if (cave.isExpedition) {
+                    ExpeditionSection(cave, register)
+                } else if (isCatalogueCave) {
                     RegisterSection(ref, register)
                     OsmSection(cave, tags)
                 } else {
@@ -487,7 +492,11 @@ private fun KeyFacts(cave: Cave, tags: Map<String, String>, register: RegisterSt
     fun regField(label: String) = reg?.fields?.firstOrNull { it.label == label }?.value
         ?.takeUnless { it.startsWith("0 ") }
     fun metres(text: String) = text.replace("méter", "m")
-    val stats = listOfNotNull(
+    val stats = if (cave.isExpedition) listOfNotNull(
+        cave.length?.toDoubleOrNull()?.let { formatMetres(it) to str(R.string.stat_long) },
+        cave.depth?.toDoubleOrNull()?.let { formatMetres(it) to str(R.string.stat_deep) },
+        cave.elevationM?.let { "${it.toInt()} m" to str(R.string.stat_elevation) },
+    ) else listOfNotNull(
         (regField("Hossz") ?: (tags["length"] ?: cave.length)?.let { "$it m" })?.let { metres(it) to str(R.string.stat_long) },
         (regField("Mélység") ?: (tags["depth"] ?: cave.depth)?.let { "$it m" })?.let { metres(it) to str(R.string.stat_deep) },
         (tags["ele"] ?: cave.elevationM?.toInt()?.toString())?.let { "$it m" to str(R.string.stat_elevation) },
@@ -510,10 +519,7 @@ fun RegisterSection(ref: String?, state: RegisterState) {
         state is RegisterState.Failed -> Muted(str(R.string.register_load_failed, state.message))
         state is RegisterState.Loaded -> {
             val e = state.entry
-            if (state.saved) {
-                val date = DateFormat.getDateInstance(DateFormat.MEDIUM, Strings.locale).format(Date(e.fetchedAtEpochMs))
-                Muted(str(if (state.refreshing) R.string.saved_copy_refreshing else R.string.saved_copy_offline, date))
-            }
+            SavedCopyNote(state)
             e.fields.forEach { KeyValue(registerLabel(it.label), it.value) }
             if (e.visiting.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
@@ -525,6 +531,55 @@ fun RegisterSection(ref: String?, state: RegisterState) {
                 Text(it, style = MaterialTheme.typography.bodyMedium)
             }
             LinkButton(str(R.string.open_register_page)) { uri.openUri(e.url) }
+        }
+    }
+}
+
+@Composable
+private fun SavedCopyNote(state: RegisterState.Loaded) {
+    if (!state.saved) return
+    val date = DateFormat.getDateInstance(DateFormat.MEDIUM, Strings.locale).format(Date(state.entry.fetchedAtEpochMs))
+    Muted(str(if (state.refreshing) R.string.saved_copy_refreshing else R.string.saved_copy_offline, date))
+}
+
+/** What [ExpeditionCaves] knows of a cave, which is always there, then what its page adds. */
+@Composable
+fun ExpeditionSection(cave: Cave, state: RegisterState) {
+    val uri = LocalUriHandler.current
+    val tags = cave.tags
+    SectionTitle(str(R.string.hse_name))
+    tags[ExpeditionCaves.TAG_STATUS]?.let { KeyValue(str(R.string.hse_exploration), explorationLabel(it)) }
+    tags[ExpeditionCaves.TAG_FEATURES]?.let { list ->
+        KeyValue(str(R.string.hse_features), list.split(';').joinToString(", ", transform = ::featureLabel))
+    }
+    tags[ExpeditionCaves.TAG_ZONE]?.let { KeyValue(str(R.string.hse_zone), it) }
+    CoordinatesRow(cave)
+    when (state) {
+        is RegisterState.None -> {}
+        is RegisterState.Loading -> CircularProgressIndicator(Modifier.padding(top = 8.dp).size(16.dp), strokeWidth = 2.dp)
+        is RegisterState.Failed -> Muted(str(R.string.register_load_failed, state.message))
+        is RegisterState.Loaded -> {
+            // The exploration state is already above, in the app's language.
+            state.entry.fields.filterNot { it.label == "Feltártság" }.forEach { KeyValue(registerLabel(it.label), it.value) }
+            SavedCopyNote(state)
+            state.entry.sections.forEach {
+                Spacer(Modifier.height(10.dp))
+                Text(registerLabel(it.label), style = MaterialTheme.typography.labelLarge)
+                Text(it.value, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    cave.pageRef?.let { key -> LinkButton(str(R.string.hse_open_page)) { uri.openUri(ExpeditionCaves.pageUrl(key)) } }
+}
+
+@Composable
+private fun CoordinatesRow(cave: Cave) {
+    val clipboard = LocalClipboardManager.current
+    val coords = coordinates(cave.lat, cave.lon)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        KeyValue(str(R.string.coordinates), coords, Modifier.weight(1f))
+        IconButton(onClick = { clipboard.setText(AnnotatedString(coords)) }) {
+            Icon(Icons.Rounded.ContentCopy, contentDescription = str(R.string.copy_coordinates), modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -551,7 +606,6 @@ private val FRIENDLY = linkedMapOf(
 @Composable
 fun OsmSection(cave: Cave, tags: Map<String, String>) {
     val uri = LocalUriHandler.current
-    val clipboard = LocalClipboardManager.current
     var showAll by remember(cave.id) { mutableStateOf(false) }
 
     SectionTitle(if (cave.isCustomPosition) str(R.string.position_you_entered) else str(R.string.layer_osm))
@@ -560,13 +614,7 @@ fun OsmSection(cave: Cave, tags: Map<String, String>) {
     }
     FRIENDLY.forEach { (key, label) -> tags[key]?.let { KeyValue(str(label), it) } }
 
-    val coords = coordinates(cave.lat, cave.lon)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        KeyValue(str(R.string.coordinates), coords, Modifier.weight(1f))
-        IconButton(onClick = { clipboard.setText(AnnotatedString(coords)) }) {
-            Icon(Icons.Rounded.ContentCopy, contentDescription = str(R.string.copy_coordinates), modifier = Modifier.size(18.dp))
-        }
-    }
+    CoordinatesRow(cave)
 
     tags["wikipedia"]?.let { wp ->
         val (lang, title) = wp.split(":", limit = 2).let { if (it.size == 2) it[0] to it[1] else "hu" to it[0] }
