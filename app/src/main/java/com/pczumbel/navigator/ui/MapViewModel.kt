@@ -196,6 +196,9 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         layerPrefs.scaleMode = mode
     }
 
+    /** Not remembered: the app always opens on the 2D map. */
+    var show3d by mutableStateOf(false)
+
     var baseLayer by mutableStateOf(layerPrefs.base())
         private set
     var overlayLayers by mutableStateOf(layerPrefs.overlays())

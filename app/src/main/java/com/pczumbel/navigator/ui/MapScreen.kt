@@ -2,6 +2,7 @@ package com.pczumbel.navigator.ui
 
 import android.Manifest
 import android.app.Activity
+import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -58,6 +61,7 @@ import com.pczumbel.navigator.data.haversineMetres
 import com.pczumbel.navigator.location.HeadingLocationOverlay
 import com.pczumbel.navigator.location.HeadingProvider
 import com.pczumbel.navigator.location.headingChanged
+import com.pczumbel.navigator.map.CameraState
 import com.pczumbel.navigator.map.CaveIconFactory
 import com.pczumbel.navigator.map.CaveLayer
 import com.pczumbel.navigator.map.EventLayer
@@ -67,6 +71,7 @@ import com.pczumbel.navigator.map.MapyKey
 import com.pczumbel.navigator.map.RangeRingsOverlay
 import com.pczumbel.navigator.map.RouteLayer
 import com.pczumbel.navigator.map.ScaleMode
+import com.pczumbel.navigator.map.TerrainMap
 import com.pczumbel.navigator.map.applyCamera
 import com.pczumbel.navigator.map.metresPerPixel
 import com.pczumbel.navigator.map.rememberMapViewWithLifecycle
@@ -198,7 +203,12 @@ fun MapScreen(
     // Mirrors mapView.mapOrientation so Compose can show the compass button; every code path
     // that rotates the map goes through setOrientation() to keep the two in step.
     var mapOrientation by remember { mutableFloatStateOf(0f) }
+    // Null while the map is flat. Read through a State, as long-running effects outlive a switch.
+    var terrain by remember { mutableStateOf<TerrainMap?>(null) }
+    var terrainShown by remember { mutableStateOf(false) }
     fun setOrientation(degrees: Float) {
+        // While the compass steers, the 3D map turns and moves in one go; see TerrainContent.
+        if (vm.locateMode != LocateMode.FOLLOW_ROTATE) terrain?.setOrientation(degrees)
         val normalised = ((degrees % 360f) + 360f) % 360f
         mapView.mapOrientation = normalised
         mapOrientation = normalised
@@ -276,20 +286,88 @@ fun MapScreen(
         )
     }
 
+    fun onEventPointTap(point: EventPoint) {
+        vm.focusedEventPointId = point.id
+        // Same sheet as outside event mode: the catalogue cave when the point is one,
+        // otherwise a stand-in carrying the custom location's name and position.
+        scope.launch {
+            vm.select(point.caveId?.let { caveRepo.byId(it) } ?: eventPointAsCave(point))
+        }
+    }
+
     val eventLayer = remember(mapView) { EventLayer(mapView, iconFactory) }
     LaunchedEffect(eventPoints, vm.focusedEventPointId, showCaveNames, eventMode) {
         eventLayer.update(
             points = if (eventMode) eventPoints else emptyList(),
             focusedId = vm.focusedEventPointId,
             showLabels = showCaveNames,
-        ) { point ->
-            vm.focusedEventPointId = point.id
-            // Same sheet as outside event mode: the catalogue cave when the point is one,
-            // otherwise a stand-in carrying the custom location's name and position.
-            scope.launch {
-                vm.select(point.caveId?.let { caveRepo.byId(it) } ?: eventPointAsCave(point))
-            }
+            onTap = ::onEventPointTap,
+        )
+    }
+
+    // ---- 3D ----------------------------------------------------------------------------------
+    // The 2D map stays underneath with its camera kept in step, so everything that asks it where
+    // the map is (search order, downloads, "use map centre") keeps working. It isn't drawn, so it
+    // fetches no tiles.
+    DisposableEffect(mapView, vm.show3d) {
+        if (vm.show3d) {
+            terrain = TerrainMap(
+                context, vm.camera, mapOrientation,
+                object : TerrainMap.Listener {
+                    override fun onShown() {
+                        terrainShown = true
+                    }
+
+                    override fun onMoved(camera: CameraState) = mapView.applyCamera(camera)
+
+                    override fun onRotated(orientation: Float, byHand: Boolean) {
+                        mapOrientation = ((orientation % 360f) + 360f) % 360f
+                        mapView.mapOrientation = mapOrientation
+                        if (byHand && vm.locateMode == LocateMode.FOLLOW_ROTATE) vm.locateMode = LocateMode.FOLLOW
+                    }
+
+                    override fun onDragged() {
+                        vm.locateMode = LocateMode.OFF
+                    }
+
+                    override fun onTapped(id: String) {
+                        val number = id.substringAfter('|').toLong()
+                        if (id.startsWith("event|")) {
+                            vm.eventPoints.value.find { it.id == number }?.let(::onEventPointTap)
+                        } else {
+                            scope.launch {
+                                vm.select(vm.positions.value.map { it.asCave() }.find { it.id == number } ?: caveRepo.byId(number))
+                            }
+                        }
+                    }
+
+                    override fun onFailed(reason: String) {
+                        vm.show3d = false
+                        vm.message = "The 3D map can't be shown: $reason"
+                    }
+                },
+            )
         }
+        onDispose {
+            terrain?.destroy()
+            terrain = null
+            terrainShown = false
+        }
+    }
+    LaunchedEffect(mapView, terrainShown) {
+        mapView.visibility = if (terrainShown) View.INVISIBLE else View.VISIBLE
+    }
+    terrain?.let {
+        TerrainContent(
+            terrain = it,
+            vm = vm,
+            positions = remember(positions) { positions.map { p -> p.asCave() } },
+            visitedKeys = visitedKeys,
+            showNames = showCaveNames,
+            offlineOnly = offlineOnly,
+            eventPoints = if (eventMode) eventPoints else null,
+            heading = heading.takeIf { locationOverlay.heading != null },
+        )
     }
 
     LaunchedEffect(mapView, vm.route, vm.plannerOpen) {
@@ -354,6 +432,14 @@ fun MapScreen(
     LaunchedEffect(mapView, vm.pendingMove) {
         val move = vm.pendingMove ?: return@LaunchedEffect
         while (!mapView.isLayoutOccurred) delay(16)
+        terrain?.let {
+            when (move) {
+                is MapMove.Centre -> it.move(move.lat, move.lon, move.minZoom)
+                is MapMove.Frame -> it.frame(move.box)
+            }
+            vm.pendingMove = null
+            return@LaunchedEffect
+        }
         when (move) {
             is MapMove.Centre -> mapView.controller.animateTo(
                 GeoPoint(move.lat, move.lon),
@@ -443,6 +529,12 @@ fun MapScreen(
 
     Box(modifier = Modifier.fillMaxSize().onSizeChanged { rootHeightPx = it.height }) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // Loads underneath, and comes to the top once there is something to see.
+        terrain?.let {
+            key(it) {
+                AndroidView(factory = { _ -> it.view }, modifier = Modifier.fillMaxSize().zIndex(if (terrainShown) 0f else -1f))
+            }
+        }
 
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
 
@@ -452,6 +544,10 @@ fun MapScreen(
                     orientation = mapOrientation,
                     onClick = {
                         if (vm.locateMode == LocateMode.FOLLOW_ROTATE) vm.locateMode = LocateMode.FOLLOW
+                        terrain?.let {
+                            it.setOrientation(0f)
+                            return@CompassButton
+                        }
                         val from = mapOrientation
                         // Spin the short way round.
                         val to = if (from > 180f) 360f else 0f
@@ -515,7 +611,8 @@ fun MapScreen(
             ) {
                 // Search results need the room, and an open cave's sheet would half cover the buttons.
                 if (searchTarget == null && selectedCave == null) Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 4.dp)) {
-                    if (vm.scaleMode != ScaleMode.OFF && groundScale > 0) {
+                    // One scale can't hold for a tilted view, so there is none in 3D.
+                    if (vm.scaleMode != ScaleMode.OFF && groundScale > 0 && !vm.show3d) {
                         ScaleButton(
                             mode = vm.scaleMode,
                             metresPerPixel = groundScale,
@@ -527,13 +624,28 @@ fun MapScreen(
                         )
                     }
                     MapSideButtons(
-                        busy = vm.fetchingCaves || vm.routing,
+                        busy = vm.fetchingCaves || vm.routing || (vm.show3d && !terrainShown),
                         showEvents = competitionMode,
                         eventMode = eventMode,
                         plannerOpen = vm.plannerOpen,
                         cavesVisible = vm.cavesVisible,
+                        show3d = vm.show3d,
                         locateMode = vm.locateMode,
                         onLayers = { showLayersSheet = true },
+                        onToggle3d = {
+                            if (!vm.show3d) {
+                                vm.show3d = true
+                            } else {
+                                scope.launch {
+                                    // Tilt back first, so the flat map takes over the same view.
+                                    if (terrainShown) {
+                                        terrain?.flatten()
+                                        delay(550)
+                                    }
+                                    vm.show3d = false
+                                }
+                            }
+                        },
                         onEvents = {
                             // Opens straight into the active event's editor when there is one.
                             editingEventId = activeEventId

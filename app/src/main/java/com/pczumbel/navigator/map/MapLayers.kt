@@ -228,6 +228,21 @@ object MapLayers {
         ),
     )
 
+    /** Heights for the 3D map, not a picture: each pixel's colour is an elevation. Not selectable. */
+    val TERRAIN = LayerSource(
+        id = "terrain",
+        label = "Elevation",
+        description = "Ground heights for the 3D map.",
+        attribution = "Terrain Tiles (Mapzen, AWS Open Data)",
+        bulkDownloadable = true,
+        tileSource = XYTileSource(
+            "TerrainTerrarium", 0, 13, 256, ".png",
+            arrayOf("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"),
+            "Terrain Tiles",
+            TileSourcePolicy(6, TileSourcePolicy.FLAG_NO_PREVENTIVE or TileSourcePolicy.FLAG_USER_AGENT_MEANINGFUL),
+        ),
+    )
+
     val WAYMARKED_HIKING = LayerSource(
         id = "waymarked",
         label = "Waymarked Trails",

@@ -232,8 +232,10 @@ fun MapSideButtons(
     eventMode: Boolean,
     plannerOpen: Boolean,
     cavesVisible: Boolean,
+    show3d: Boolean,
     locateMode: LocateMode,
     onLayers: () -> Unit,
+    onToggle3d: () -> Unit,
     onEvents: () -> Unit,
     onDirections: () -> Unit,
     onToggleCaves: () -> Unit,
@@ -245,6 +247,9 @@ fun MapSideButtons(
         // One rail for what the map shows and does; locating is used most, so it stands alone.
         Rail {
             RailButton(rememberVectorPainter(Icons.Rounded.Layers), "Map layers", active = false, onLayers)
+            RailButton(if (show3d) "Back to 2D" else "Show in 3D", active = show3d, onToggle3d) {
+                Text("3D", style = MaterialTheme.typography.titleMedium)
+            }
             if (showEvents) {
                 RailButton(
                     rememberVectorPainter(Icons.Rounded.Flag), "Events", active = eventMode, onEvents,
@@ -295,6 +300,18 @@ private fun RailButton(
     onClick: () -> Unit,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     activeTint: Color = MaterialTheme.colorScheme.onPrimary,
+) = RailButton(description, active, onClick, activeColor, activeTint) {
+    Icon(painter, contentDescription = null, modifier = Modifier.size(24.dp))
+}
+
+@Composable
+private fun RailButton(
+    description: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    activeColor: Color = MaterialTheme.colorScheme.primary,
+    activeTint: Color = MaterialTheme.colorScheme.onPrimary,
+    content: @Composable () -> Unit,
 ) {
     val background by animateColorAsState(if (active) activeColor else Color.Transparent, label = "rail")
     IconButton(
@@ -303,8 +320,8 @@ private fun RailButton(
             containerColor = background,
             contentColor = if (active) activeTint else MaterialTheme.colorScheme.onSurface,
         ),
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(48.dp).semantics { contentDescription = description },
     ) {
-        Icon(painter, contentDescription = description, modifier = Modifier.size(24.dp))
+        content()
     }
 }

@@ -23,4 +23,10 @@ class MapScaleTest {
         assertEquals("200 m", roundDistanceLabel(200.0))
         assertEquals("5 km", roundDistanceLabel(5000.0))
     }
+
+    @Test fun zoomSurvivesTheTripThroughGroundResolution() {
+        listOf(7.0, 13.4, 18.0).forEach {
+            assertEquals(it, zoomForMetresPerPixel(metresPerPixel(0.0, it)), 1e-3)
+        }
+    }
 }

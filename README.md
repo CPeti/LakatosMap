@@ -97,6 +97,19 @@ Bottom left: a **ruler**, or **rings** of equal distance round your position. Ta
 layers sheet can also turn it off. Both take the ground size of a pixel from osmdroid's `TileSystem`,
 which already includes each layer's tile scale (`map/MapScale.kt`).
 
+### 3D
+
+The **3D** side button swaps the map for a tilted one with real relief, heights doubled so small
+hills show (`EXAGGERATION` in `assets/terrain/terrain.js`). osmdroid is flat only, so this is
+MapLibre GL JS 6.23.1 (BSD, bundled) in a WebView, driven by `map/TerrainMap.kt`.
+
+- The page can't reach the network: `TerrainMap` answers every request itself. Map tiles come
+  through `tiles/TileStore.kt`, which shares osmdroid's cache, so areas downloaded or seen in 2D
+  work here too. Heights (AWS Terrain Tiles, to z13) are cached the same way once viewed, but
+  *Download map for offline use* does not fetch them.
+- The 2D map stays underneath, undrawn, with its camera kept in step.
+- No distance scale in 3D: one scale can't hold for a tilted view.
+
 ### Cave name labels
 
 osmdroid has no marker-label concept, so the name is rendered into the icon bitmap itself
