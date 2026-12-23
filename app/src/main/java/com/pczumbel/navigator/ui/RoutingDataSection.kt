@@ -19,15 +19,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.data.RoutingData
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.formatBytes
 
 /** Approximate sizes, for the confirmation text before the real Content-Length is known. */
 internal val ROUTING_DATA_SIZES = mapOf("E15_N45" to "~124 MB", "E20_N45" to "~65 MB")
 
 private val KNOWN_COVERAGE = mapOf(
-    "E15_N45" to "Western Hungary incl. Budapest, Buda Hills, Pilis, Bakony, Mecsek",
-    "E20_N45" to "Eastern Hungary incl. Bükk, Aggtelek, Zemplén",
+    "E15_N45" to R.string.coverage_west,
+    "E20_N45" to R.string.coverage_east,
 )
 
 @Composable
@@ -36,10 +38,9 @@ fun RoutingDataSection(
     states: Map<String, RoutingData.State>,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        GroupLabel("Routing data")
+        GroupLabel(str(R.string.routing_data))
         Text(
-            "Lets directions work with no signal. Comes in fixed 5° tiles — the only size the " +
-                "routing data exists in — so one tile covers a large region.",
+            str(R.string.routing_data_about),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -52,19 +53,19 @@ fun RoutingDataSection(
                     Column(Modifier.weight(1f)) {
                         Text(segment, style = MaterialTheme.typography.titleSmall)
                         KNOWN_COVERAGE[segment]?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall)
+                            Text(str(it), style = MaterialTheme.typography.bodySmall)
                         }
                         Text(
                             text = when (state) {
-                                RoutingData.State.Missing -> "Not downloaded · ${ROUTING_DATA_SIZES[segment] ?: "size unknown"}"
+                                RoutingData.State.Missing -> str(R.string.not_downloaded, ROUTING_DATA_SIZES[segment] ?: str(R.string.size_unknown))
                                 is RoutingData.State.Downloading ->
                                     if (state.total > 0) {
-                                        "Downloading ${formatBytes(state.bytes)} of ${formatBytes(state.total)}"
+                                        str(R.string.downloading, formatBytes(state.bytes), formatBytes(state.total))
                                     } else {
-                                        "Starting download…"
+                                        str(R.string.starting_download)
                                     }
-                                is RoutingData.State.Installed -> "Ready offline · ${formatBytes(state.bytes)}"
-                                is RoutingData.State.Failed -> "Failed: ${state.message}"
+                                is RoutingData.State.Installed -> str(R.string.ready_offline, formatBytes(state.bytes))
+                                is RoutingData.State.Failed -> str(R.string.failed, state.message)
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = when (state) {
@@ -83,13 +84,13 @@ fun RoutingDataSection(
                     }
                     when (state) {
                         is RoutingData.State.Installed -> IconButton(onClick = { RoutingData.delete(segment) }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Delete routing data")
+                            Icon(Icons.Rounded.Delete, contentDescription = str(R.string.delete_routing_data))
                         }
                         is RoutingData.State.Downloading -> IconButton(onClick = { RoutingData.cancel(segment) }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Cancel download")
+                            Icon(Icons.Rounded.Close, contentDescription = str(R.string.cancel_download))
                         }
                         else -> IconButton(onClick = { RoutingData.download(segment) }) {
-                            Icon(Icons.Rounded.Download, contentDescription = "Download routing data")
+                            Icon(Icons.Rounded.Download, contentDescription = str(R.string.download_routing_data))
                         }
                     }
                 }

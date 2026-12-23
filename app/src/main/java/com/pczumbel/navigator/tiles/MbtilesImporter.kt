@@ -3,6 +3,8 @@ package com.pczumbel.navigator.tiles
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.osmdroid.config.Configuration
@@ -36,7 +38,7 @@ object MbtilesImporter {
             val target = File(archiveDir(), name)
             context.contentResolver.openInputStream(uri)?.use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
-            } ?: error("Could not open $uri")
+            } ?: error(str(R.string.file_unreadable))
             target
         }
     }

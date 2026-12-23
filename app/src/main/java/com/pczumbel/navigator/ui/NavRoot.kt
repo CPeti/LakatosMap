@@ -1,6 +1,7 @@
 package com.pczumbel.navigator.ui
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,7 +32,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
+import com.pczumbel.navigator.str
 
 object Routes {
     const val MAP = "map"
@@ -48,13 +51,13 @@ object Routes {
         "log?cave=${Uri.encode(caveKey)}" + (osmId?.let { "&osm=$it" } ?: "")
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
+private data class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(Routes.MAP, "Map", Icons.Rounded.Map),
-    Tab(Routes.CAVES, "Caves", Icons.Rounded.Terrain),
-    Tab(Routes.LOGBOOK, "Logbook", Icons.AutoMirrored.Rounded.MenuBook),
-    Tab(Routes.MORE, "More", Icons.Rounded.MoreHoriz),
+    Tab(Routes.MAP, R.string.tab_map, Icons.Rounded.Map),
+    Tab(Routes.CAVES, R.string.tab_caves, Icons.Rounded.Terrain),
+    Tab(Routes.LOGBOOK, R.string.tab_logbook, Icons.AutoMirrored.Rounded.MenuBook),
+    Tab(Routes.MORE, R.string.tab_more, Icons.Rounded.MoreHoriz),
 )
 
 private fun NavController.toTab(route: String) = navigate(route) {
@@ -82,7 +85,7 @@ fun NavRoot() {
                             selected = tab.route == current,
                             onClick = { nav.toTab(tab.route) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label) },
+                            label = { Text(str(tab.label)) },
                             colors = NavigationBarItemDefaults.colors(
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,

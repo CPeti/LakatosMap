@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Point
 import android.graphics.Typeface
+import com.pczumbel.navigator.Strings
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.Projection
@@ -99,7 +100,7 @@ class RangeRingsOverlay(context: Context, private val position: () -> GeoPoint?)
 
     /** Multiples of a round distance may need a decimal: 1.5 km. */
     private fun roundDistanceLabelOf(metres: Double) =
-        if (metres >= 1000 && metres % 1000 != 0.0) "%.1f km".format(metres / 1000) else roundDistanceLabel(metres)
+        if (metres >= 1000 && metres % 1000 != 0.0) "%.1f km".format(Strings.locale, metres / 1000) else roundDistanceLabel(metres)
 
     private companion object {
         const val MAX_RING = 30

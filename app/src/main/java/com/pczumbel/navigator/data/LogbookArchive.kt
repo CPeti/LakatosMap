@@ -1,5 +1,7 @@
 package com.pczumbel.navigator.data
 
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -64,7 +66,7 @@ object LogbookArchive {
                 }
             }
         }
-        val read = contents ?: error("This isn't a logbook export.")
+        val read = contents ?: error(str(R.string.not_a_logbook))
         // Photo names end up as file paths; drop any this app wouldn't have written.
         return read.copy(
             visits = read.visits.map { v -> v.copy(photos = v.photoNames.filter(PHOTO_NAME::matches).joinToString("\n")) },

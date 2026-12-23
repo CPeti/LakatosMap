@@ -32,7 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.RoutingData
+import com.pczumbel.navigator.reason
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.MbtilesImporter
 import com.pczumbel.navigator.tiles.TileCacheCleaner
 import com.pczumbel.navigator.tiles.TilePackRepository
@@ -66,19 +70,19 @@ fun TilePacksScreen(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            status = "Importing…"
+            status = str(R.string.importing)
             val result = MbtilesImporter.import(context, uri)
             archives = MbtilesImporter.listArchives()
             status = result.fold(
-                onSuccess = { "Imported ${it.name} (${formatBytes(it.length())})" },
-                onFailure = { "Import failed: ${it.message}" },
+                onSuccess = { str(R.string.pack_imported, it.name, formatBytes(it.length())) },
+                onFailure = { str(R.string.import_failed, it.reason()) },
             )
         }
     }
 
     Scaffold(
         topBar = {
-            PageBar("Offline maps", onBack)
+            PageBar(str(R.string.offline_maps), onBack)
         },
     ) { padding ->
         LazyColumn(
@@ -87,13 +91,13 @@ fun TilePacksScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                GroupLabel("Downloaded areas")
+                GroupLabel(str(R.string.downloaded_areas))
             }
 
             if (packs.isEmpty()) {
                 item {
                     Text(
-                        "None yet. On the map, frame an area, tap the layers button and choose Download map.",
+                        str(R.string.no_areas),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -111,9 +115,9 @@ fun TilePacksScreen(
                                 .filter { routingStates[it] !is RoutingData.State.Installed }
                             Text(
                                 if (missing.isEmpty()) {
-                                    "Offline routing: ready"
+                                    str(R.string.area_routing_ready)
                                 } else {
-                                    "Offline routing: needs ${missing.joinToString()}"
+                                    str(R.string.area_routing_needs, missing.joinToString())
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (missing.isEmpty()) {
@@ -123,14 +127,11 @@ fun TilePacksScreen(
                                 },
                             )
                             Text(
-                                "z${pack.zoomMin}–${pack.zoomMax} · ${pack.tileCount} tiles · " +
-                                    "~${formatBytes(pack.estimatedBytes)}",
+                                str(R.string.pack_details, pack.zoomMin, pack.zoomMax, pack.tileCount, formatBytes(pack.estimatedBytes)),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             Text(
-                                "%.4f,%.4f → %.4f,%.4f".format(
-                                    pack.south, pack.west, pack.north, pack.east,
-                                ),
+                                coordinates(pack.south, pack.west, 4) + " → " + coordinates(pack.north, pack.east, 4),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
@@ -139,11 +140,11 @@ fun TilePacksScreen(
                                 // Tiles first, then the bookkeeping row: if eviction fails we
                                 // still want the pack listed rather than orphaning its tiles.
                                 TileCacheCleaner.deleteArea(context, pack)
-                                    .onFailure { status = "Could not clear tiles: ${it.message}" }
+                                    .onFailure { status = str(R.string.clear_tiles_failed, it.reason()) }
                                 repo.remove(pack.id)
                             }
                         }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Delete area")
+                            Icon(Icons.Rounded.Delete, contentDescription = str(R.string.delete_area))
                         }
                     }
                 }
@@ -156,16 +157,15 @@ fun TilePacksScreen(
 
             item {
                 Spacer(Modifier.height(8.dp))
-                GroupLabel("Imported tile packs")
+                GroupLabel(str(R.string.imported_packs))
                 Text(
-                    "Side-load an .mbtiles file to work fully offline with no tile server " +
-                        "involved. Built with QGIS or tilemaker.",
+                    str(R.string.import_mbtiles_about),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) {
-                    Text("Import .mbtiles")
+                    Text(str(R.string.import_mbtiles))
                 }
                 status?.let {
                     Spacer(Modifier.height(8.dp))
@@ -187,7 +187,7 @@ fun TilePacksScreen(
                             MbtilesImporter.delete(archive)
                             archives = MbtilesImporter.listArchives()
                         }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Delete archive")
+                            Icon(Icons.Rounded.Delete, contentDescription = str(R.string.delete_archive))
                         }
                     }
                 }

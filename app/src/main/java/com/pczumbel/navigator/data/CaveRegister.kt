@@ -1,6 +1,8 @@
 package com.pczumbel.navigator.data
 
 import android.content.Context
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,7 +63,7 @@ class CaveRegister(context: Context) {
             }
             val html = try {
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                    error("Register returned ${connection.responseCode}.")
+                    error(str(R.string.register_status, connection.responseCode))
                 }
                 connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             } finally {
@@ -72,7 +74,7 @@ class CaveRegister(context: Context) {
             // Write aside and rename, so a crash midway can't leave half a file.
             val part = File(updated.path + ".part")
             part.writeText(JSON.encodeToString(RegisterFile.serializer(), file))
-            check(part.renameTo(updated)) { "Could not save the register list." }
+            check(part.renameTo(updated)) { str(R.string.register_save_failed) }
             state.value = file
             caves.size
         }
@@ -112,7 +114,7 @@ class CaveRegister(context: Context) {
             }.toList()
             val expected = COUNT.find(html)?.groupValues?.get(1)?.toIntOrNull()
             check(caves.isNotEmpty() && caves.size == expected) {
-                "Register list looks incomplete (${caves.size} of ${expected ?: "unknown"})."
+                str(R.string.register_incomplete, caves.size, (expected ?: "?").toString())
             }
             return caves
         }

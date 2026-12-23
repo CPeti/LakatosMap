@@ -1,5 +1,7 @@
 package com.pczumbel.navigator.data
 
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -68,12 +70,12 @@ object Cadastre {
                 setRequestProperty("User-Agent", USER_AGENT)
             }
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                error("Register returned ${connection.responseCode}.")
+                error(str(R.string.register_status, connection.responseCode))
             }
             val html = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             connection.disconnect()
             val entry = parse(html, ref, url, System.currentTimeMillis())
-                ?: error("No register entry for $ref.")
+                ?: error(str(R.string.register_no_entry, ref))
             cacheFile(ref)?.writeText(json.encodeToString(CadastreEntry.serializer(), entry))
             entry
         }

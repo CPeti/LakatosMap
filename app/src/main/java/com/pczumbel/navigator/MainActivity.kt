@@ -1,5 +1,6 @@
 package com.pczumbel.navigator
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +13,8 @@ import com.pczumbel.navigator.ui.NavRoot
 import com.pczumbel.navigator.ui.theme.NavigatorTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Strings.localised(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

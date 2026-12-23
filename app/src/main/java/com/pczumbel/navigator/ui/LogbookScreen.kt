@@ -45,11 +45,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.CaveRepository
 import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.VisitedEventPoint
 import com.pczumbel.navigator.data.osmKey
+import com.pczumbel.navigator.plural
+import com.pczumbel.navigator.reason
+import com.pczumbel.navigator.str
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -93,12 +97,12 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
     }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) report {
-            logbook.export(uri).fold({ "Exported $it visits" }, { "Export failed: ${it.message}" })
+            logbook.export(uri).fold({ plural(R.plurals.exported_visits, it) }, { str(R.string.export_failed, it.reason()) })
         }
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) report {
-            logbook.import(uri).fold({ "Imported $it new or newer visits" }, { "Import failed: ${it.message}" })
+            logbook.import(uri).fold({ plural(R.plurals.imported_visits, it) }, { str(R.string.import_failed, it.reason()) })
         }
     }
 
@@ -106,21 +110,21 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
         snackbarHost = { SnackbarHost(snackbar) },
         header = {
             Column {
-                ScreenHeader("Logbook") {
+                ScreenHeader(str(R.string.tab_logbook)) {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "Logbook options")
+                        Icon(Icons.Rounded.MoreVert, contentDescription = str(R.string.logbook_options))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(text = { Text("Export to file…") }, onClick = {
+                        DropdownMenuItem(text = { Text(str(R.string.export_menu)) }, onClick = {
                             menuOpen = false
-                            exporter.launch("cave-logbook-${LocalDate.now()}.zip")
+                            exporter.launch(str(R.string.export_file, LocalDate.now().toString()) + ".zip")
                         })
-                        DropdownMenuItem(text = { Text("Import from file…") }, onClick = {
+                        DropdownMenuItem(text = { Text(str(R.string.import_menu)) }, onClick = {
                             menuOpen = false
                             importer.launch(arrayOf("application/zip", "application/octet-stream"))
                         })
                         if (eventCaves.isNotEmpty()) {
-                            DropdownMenuItem(text = { Text("Import from events…") }, onClick = {
+                            DropdownMenuItem(text = { Text(str(R.string.import_events_menu)) }, onClick = {
                                 menuOpen = false
                                 importingEvents = true
                             })
@@ -131,9 +135,9 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
                     val minutes = visits.sumOf { it.minutesUnderground ?: 0 }
                     StatRow(
                         listOfNotNull(
-                            "${visits.size}" to if (visits.size == 1) "visit" else "visits",
-                            "${caves.size}" to if (caves.size == 1) "cave" else "caves",
-                            if (minutes > 0) formatMinutes(minutes) to "underground" else null,
+                            "${visits.size}" to plural(R.plurals.visit_word, visits.size),
+                            "${caves.size}" to plural(R.plurals.cave_word, caves.size),
+                            if (minutes > 0) formatMinutes(minutes) to str(R.string.stat_underground) else null,
                         ),
                         Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
                     )
@@ -143,19 +147,19 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                listOf("Visits", "Caves", "Want to visit").forEachIndexed { i, label ->
+                listOf(str(R.string.visits_tab), str(R.string.tab_caves), str(R.string.want_to_visit)).forEachIndexed { i, label ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })
                 }
             }
             when (tab) {
                 0 -> if (visits.isEmpty()) {
-                    EmptyState("No visits yet", "Open a cave on the map or in the list and tap Log visit.")
+                    EmptyState(str(R.string.no_visits), str(R.string.no_visits_hint))
                 } else {
                     LazyColumn(Modifier.fillMaxSize()) {
                         visits.groupBy { it.date.year }.forEach { (year, trips) ->
                             item(key = "year $year") {
                                 GroupLabel(
-                                    "$year · ${plural(trips.size, "visit")}",
+                                    "$year · " + plural(R.plurals.visits, trips.size),
                                     Modifier.padding(start = 20.dp, top = 20.dp, bottom = 4.dp),
                                 )
                             }
@@ -166,21 +170,21 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
                     }
                 }
                 1 -> if (caves.isEmpty()) {
-                    EmptyState("No caves yet", "Caves you've visited are listed here.")
+                    EmptyState(str(R.string.no_caves), str(R.string.no_caves_hint))
                 } else {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(caves, key = { it.key }) { cave ->
                             val last = cave.visits.first()
                             TwoLineRow(
                                 last.caveName,
-                                "${plural(cave.visits.size, "visit")} · last ${formatDate(last.date)}",
+                                plural(R.plurals.visits, cave.visits.size) + " · " + str(R.string.last_visit, formatDate(last.date)),
                                 mark = { CaveMark(visited = true, onMap = true) },
                             ) { onOpenCave(cave.key) }
                         }
                     }
                 }
                 else -> if (wishes.isEmpty()) {
-                    EmptyState("Nothing planned", "Tap the star on a cave to put it on this list.")
+                    EmptyState(str(R.string.no_wishes), str(R.string.no_wishes_hint))
                 } else {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(wishes, key = { it.caveKey }) { wish ->
@@ -208,7 +212,7 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
                 report {
                     val fresh = eventVisits(points, visits, container.caves)
                     logbook.saveAll(fresh)
-                    if (fresh.isEmpty()) "Those visits are already in the logbook" else "Added ${plural(fresh.size, "visit")}"
+                    if (fresh.isEmpty()) str(R.string.import_events_none) else plural(R.plurals.added_visits, fresh.size)
                 }
             },
             onDismiss = { importingEvents = false },
@@ -245,16 +249,16 @@ private fun ImportEventsDialog(
     onDismiss: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text("Import from events") },
+    title = { Text(str(R.string.import_events)) },
     text = {
         Column {
-            Text("Adds the caves you ticked off as visits, on the day you ticked them.")
+            Text(str(R.string.import_events_hint))
             points.groupBy { it.point.eventId }.values.forEach { group ->
-                TwoLineRow(group.first().eventName, "${plural(group.size, "cave")} visited") { onImport(group) }
+                TwoLineRow(group.first().eventName, plural(R.plurals.caves_visited, group.size)) { onImport(group) }
             }
         }
     },
-    confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
 )
 
 @Composable
@@ -313,5 +317,3 @@ private fun TwoLineRow(title: String, detail: String?, mark: (@Composable () -> 
         }
     }
 }
-
-private fun plural(n: Int, noun: String) = "$n $noun${if (n == 1) "" else "s"}"

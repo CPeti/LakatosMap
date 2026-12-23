@@ -4,6 +4,8 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -71,8 +73,8 @@ data class Cave(
     /** What to show when OSM has no name — unnamed entrances are common. */
     val displayName: String
         get() = name?.takeIf { it.isNotBlank() }
-            ?: registerRef?.let { "Cave $it" }
-            ?: "Unnamed entrance ($id)"
+            ?: registerRef?.let { str(R.string.cave_with_number, it) }
+            ?: str(R.string.unnamed_entrance, id.toString())
 
     companion object {
         private val CADASTRAL = Regex("\\d{4}-\\d+")

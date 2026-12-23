@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.util.Log
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -17,6 +18,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.graphics.drawable.toBitmap
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.TileStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -196,7 +199,11 @@ class TerrainMap(context: Context, camera: CameraState, orientation: Float, priv
         fun tapped(id: String) = onMain { listener.onTapped(id) }
 
         @JavascriptInterface
-        fun failed(reason: String) = onMain { listener.onFailed(reason) }
+        fun failed(reason: String) {
+            // Technical and in English, so for the log only.
+            Log.w("TerrainMap", reason)
+            onMain { listener.onFailed(str(R.string.terrain_stopped)) }
+        }
     }
 
     // ---- what the page asks for ------------------------------------------------------------
@@ -224,7 +231,7 @@ class TerrainMap(context: Context, camera: CameraState, orientation: Float, priv
             return if (found == null) {
                 WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArray(0).inputStream())
             } else {
-                WebResourceResponse(found.first, "utf-8", 200, "OK", mapOf("Cache-Control" to "no-store"), found.second.inputStream())
+                WebResourceResponse(found.first, "utf-8", 200, str(R.string.ok), mapOf("Cache-Control" to "no-store"), found.second.inputStream())
             }
         }
 
@@ -236,7 +243,7 @@ class TerrainMap(context: Context, camera: CameraState, orientation: Float, priv
 
     // Not through onMain's view.post: the view is dead, but it is already the main thread.
     private fun onGone() {
-        if (!destroyed) listener.onFailed("the view stopped")
+        if (!destroyed) listener.onFailed(str(R.string.terrain_stopped))
     }
 
     private fun tile(id: String, z: Int, x: Int, y: Int): ByteArray? {

@@ -33,9 +33,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.data.CaveHit
 import com.pczumbel.navigator.data.CaveSearchIndex
 import com.pczumbel.navigator.data.formatDistance
+import com.pczumbel.navigator.plural
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -72,13 +75,13 @@ fun CaveSearchBar(
             SearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = "Search caves by name or number",
+                placeholder = str(R.string.search_hint),
                 container = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             ) {
-                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close search") }
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = str(R.string.close_search)) }
             }
         }
 
@@ -90,9 +93,9 @@ fun CaveSearchBar(
                 if (shown.isEmpty()) {
                     Text(
                         text = if (index.size == 0) {
-                            "No caves on this phone yet — update cave data under More."
+                            str(R.string.search_no_data)
                         } else {
-                            "No match among the ${index.size} entrances on the map. The Caves tab also lists caves without a position."
+                            str(R.string.search_no_match, index.size)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(16.dp),
@@ -112,8 +115,8 @@ fun CaveSearchBar(
                                     val subtitle = listOfNotNull(
                                         hit.partOf,
                                         hit.cave.registerRef,
-                                        hit.cave.entranceType?.takeIf { it != "cave_entrance" },
-                                        if (hit.entrances > 1) "${hit.entrances} entrances" else null,
+                                        hit.cave.entranceType?.takeIf { it != "cave_entrance" }?.let { entranceLabel(hit.cave.tags, it) },
+                                        if (hit.entrances > 1) plural(R.plurals.entrances, hit.entrances) else null,
                                     ).joinToString(" · ")
                                     if (subtitle.isNotBlank()) {
                                         Text(

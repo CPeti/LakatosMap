@@ -82,7 +82,7 @@ class CatalogueTest {
         assertEquals(3, names(CaveFilter(onMap = true)).size)
         // No position sorts last by distance; unnamed sorts last by name.
         assertEquals("Ariadne-barlangrendszer", names(CaveFilter(sort = CaveSort.DISTANCE)).last())
-        assertTrue(names(CaveFilter()).last().startsWith("Unnamed"))
+        assertEquals(caves.single { !it.named }.name, names(CaveFilter()).last())
     }
 
     @Test fun visitLoggedFromOneEntranceCountsForTheWholeCave() {

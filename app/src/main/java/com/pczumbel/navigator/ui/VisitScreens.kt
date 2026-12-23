@@ -66,8 +66,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Visit
+import com.pczumbel.navigator.reason
+import com.pczumbel.navigator.str
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -106,7 +109,7 @@ class VisitEditorViewModel(app: Application, private val saved: SavedStateHandle
             val id = saved.get<String>("id")
             val start = if (id != null) logbook.visit(id).first() else blank()
             if (start == null) {
-                failed = "This visit no longer exists."
+                failed = str(R.string.visit_gone)
             } else {
                 original = start
                 keep("original", start)
@@ -142,7 +145,7 @@ class VisitEditorViewModel(app: Application, private val saved: SavedStateHandle
             uris.forEach { uri ->
                 logbook.addPhoto(uri).fold(
                     onSuccess = { name -> edit { copy(photos = (photoNames + name).joinToString("\n")) } },
-                    onFailure = { failed = "A photo couldn't be added: ${it.message}" },
+                    onFailure = { failed = str(R.string.photo_failed, it.reason()) },
                 )
             }
             busy = false
@@ -189,12 +192,12 @@ fun VisitEditorScreen(onDone: () -> Unit) {
 
     Scaffold(
         topBar = {
-            PageBar(if (vm.isNew) "Log visit" else "Edit visit", close, Icons.Rounded.Close, "Close") {
+            PageBar(if (vm.isNew) str(R.string.log_visit) else str(R.string.edit_visit), close, Icons.Rounded.Close, str(R.string.close)) {
                 Button(
                     onClick = { vm.save(onDone) },
                     enabled = visit != null && !vm.busy,
                     modifier = Modifier.padding(end = 12.dp),
-                ) { Text("Save") }
+                ) { Text(str(R.string.save)) }
             }
         },
     ) { padding ->
@@ -217,7 +220,7 @@ fun VisitEditorScreen(onDone: () -> Unit) {
             OutlinedTextField(
                 value = visit.title,
                 onValueChange = { vm.edit { copy(title = it) } },
-                label = { Text("Title") },
+                label = { Text(str(R.string.title)) },
                 singleLine = true,
                 keyboardOptions = sentences,
                 modifier = Modifier.fillMaxWidth(),
@@ -225,7 +228,7 @@ fun VisitEditorScreen(onDone: () -> Unit) {
             OutlinedTextField(
                 value = visit.report,
                 onValueChange = { vm.edit { copy(report = it) } },
-                label = { Text("Trip report") },
+                label = { Text(str(R.string.trip_report)) },
                 minLines = 6,
                 keyboardOptions = sentences,
                 modifier = Modifier.fillMaxWidth(),
@@ -233,13 +236,13 @@ fun VisitEditorScreen(onDone: () -> Unit) {
             OutlinedTextField(
                 value = visit.companions,
                 onValueChange = { vm.edit { copy(companions = it) } },
-                label = { Text("With") },
+                label = { Text(str(R.string.companions)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth(),
             )
             DurationFields(visit.minutesUnderground) { vm.edit { copy(minutesUnderground = it) } }
             Column {
-                Text("Rating", style = MaterialTheme.typography.labelLarge)
+                Text(str(R.string.rating), style = MaterialTheme.typography.labelLarge)
                 // The first star lines up with the fields, not its touch target.
                 Row(Modifier.offset(x = (-12).dp)) {
                     (1..5).forEach { n ->
@@ -247,7 +250,7 @@ fun VisitEditorScreen(onDone: () -> Unit) {
                         IconButton(onClick = { vm.edit { copy(rating = n.takeIf { it != rating }) } }) {
                             Icon(
                                 if (n <= (visit.rating ?: 0)) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                contentDescription = "$n of 5",
+                                contentDescription = str(R.string.rating_choice, n),
                                 tint = if (n <= (visit.rating ?: 0)) MaterialTheme.colorScheme.tertiary
                                 else MaterialTheme.colorScheme.outline,
                             )
@@ -260,12 +263,12 @@ fun VisitEditorScreen(onDone: () -> Unit) {
                     Box {
                         AsyncImage(
                             model = logbook.photo(name),
-                            contentDescription = "Photo",
+                            contentDescription = str(R.string.photo),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.size(110.dp).clip(MaterialTheme.shapes.medium),
                         )
                         IconButton(onClick = { vm.removePhoto(name) }, modifier = Modifier.align(Alignment.TopEnd)) {
-                            Icon(Icons.Rounded.Cancel, contentDescription = "Remove photo", tint = Color.White)
+                            Icon(Icons.Rounded.Cancel, contentDescription = str(R.string.remove_photo), tint = Color.White)
                         }
                     }
                 }
@@ -275,7 +278,7 @@ fun VisitEditorScreen(onDone: () -> Unit) {
                 enabled = !vm.busy,
             ) {
                 Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(if (vm.busy) "Adding…" else "Add photos", modifier = Modifier.padding(start = 8.dp))
+                Text(if (vm.busy) str(R.string.adding) else str(R.string.add_photos), modifier = Modifier.padding(start = 8.dp))
             }
             vm.failed?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
@@ -289,9 +292,9 @@ fun VisitEditorScreen(onDone: () -> Unit) {
                         pickingDate = false
                         // The picker works in UTC midnights, which is what an epoch day is.
                         state.selectedDateMillis?.let { vm.edit { copy(epochDay = Math.floorDiv(it, DAY_MS)) } }
-                    }) { Text("OK") }
+                    }) { Text(str(R.string.ok)) }
                 },
-                dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(str(R.string.cancel)) } },
             ) { DatePicker(state) }
         }
     }
@@ -299,9 +302,9 @@ fun VisitEditorScreen(onDone: () -> Unit) {
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text(if (vm.isNew) "Discard this visit?" else "Discard changes?") },
-            confirmButton = { TextButton(onClick = { vm.discard(onDone) }) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+            title = { Text(if (vm.isNew) str(R.string.discard_visit) else str(R.string.discard_changes)) },
+            confirmButton = { TextButton(onClick = { vm.discard(onDone) }) { Text(str(R.string.discard)) } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(str(R.string.keep_editing)) } },
         )
     }
 }
@@ -316,12 +319,12 @@ private fun DurationFields(minutes: Int?, onChange: (Int?) -> Unit) {
     )
     val digits = KeyboardOptions(keyboardType = KeyboardType.Number)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Time underground", style = MaterialTheme.typography.labelLarge)
+        Text(str(R.string.time_underground), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = h,
                 onValueChange = { t -> h = t.filter(Char::isDigit).take(3); update() },
-                suffix = { Text("h") },
+                suffix = { Text(str(R.string.unit_hours)) },
                 singleLine = true,
                 keyboardOptions = digits,
                 modifier = Modifier.weight(1f),
@@ -329,7 +332,7 @@ private fun DurationFields(minutes: Int?, onChange: (Int?) -> Unit) {
             OutlinedTextField(
                 value = m,
                 onValueChange = { t -> m = t.filter(Char::isDigit).take(2); update() },
-                suffix = { Text("min") },
+                suffix = { Text(str(R.string.unit_minutes)) },
                 singleLine = true,
                 keyboardOptions = digits,
                 modifier = Modifier.weight(1f),
@@ -350,9 +353,9 @@ fun VisitScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onOpenCave: 
     Scaffold(
         topBar = {
             PageBar("", onBack) {
-                IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = "Edit visit") }
+                IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = str(R.string.edit_visit)) }
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Rounded.Delete, contentDescription = "Delete visit")
+                    Icon(Icons.Rounded.Delete, contentDescription = str(R.string.delete_visit))
                 }
             }
         },
@@ -367,10 +370,10 @@ fun VisitScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onOpenCave: 
             LinkRow(listOfNotNull(v.caveName, v.settlement).joinToString(" · ")) { onOpenCave(v.caveKey) }
             v.rating?.let { Stars(it, Modifier.padding(vertical = 4.dp), size = 22.dp) }
             StatRow(
-                listOfNotNull(v.minutesUnderground?.let { formatMinutes(it) to "underground" }),
+                listOfNotNull(v.minutesUnderground?.let { formatMinutes(it) to str(R.string.stat_underground) }),
                 Modifier.padding(top = 8.dp),
             )
-            v.companions.ifBlank { null }?.let { KeyValue("With", it, Modifier.padding(top = 8.dp)) }
+            v.companions.ifBlank { null }?.let { KeyValue(str(R.string.companions), it, Modifier.padding(top = 8.dp)) }
             if (v.photoNames.isNotEmpty()) Gallery(v.photoNames.map(logbook::photo), caption = null)
             if (v.report.isNotBlank()) {
                 SelectionContainer {
@@ -383,16 +386,16 @@ fun VisitScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onOpenCave: 
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this visit?") },
-            text = { Text("The report and its photos in the app are deleted. This can't be undone.") },
+            title = { Text(str(R.string.delete_visit_confirm)) },
+            text = { Text(str(R.string.delete_visit_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     visit?.let { container.scope.launch { logbook.delete(it) } }
                     onBack()
-                }) { Text("Delete") }
+                }) { Text(str(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(str(R.string.cancel)) } },
         )
     }
 }

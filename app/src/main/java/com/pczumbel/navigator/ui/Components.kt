@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.ui.theme.mapColors
 import kotlin.math.PI
 import kotlin.math.cos
@@ -129,7 +130,7 @@ fun PageBar(
     title: String,
     onBack: () -> Unit,
     icon: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-    iconDescription: String = "Back",
+    iconDescription: String = str(R.string.back),
     actions: @Composable RowScope.() -> Unit = {},
 ) = TopAppBar(
     title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -208,7 +209,7 @@ fun Tags(tags: List<String>, modifier: Modifier = Modifier) {
 @Composable
 fun CaveMark(visited: Boolean, onMap: Boolean, modifier: Modifier = Modifier, size: Dp = 36.dp) {
     val scheme = MaterialTheme.colorScheme
-    val description = listOfNotNull(if (visited) "Visited" else null, if (onMap) null else "Not on the map").joinToString()
+    val description = listOfNotNull(if (visited) str(R.string.visited) else null, if (onMap) null else str(R.string.not_on_map)).joinToString()
     Box(
         modifier.size(size)
             .then(
@@ -241,7 +242,7 @@ fun ArchBox(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> U
 /** The user's own rating, 1 to 5. */
 @Composable
 fun Stars(rating: Int, modifier: Modifier = Modifier, size: Dp = 16.dp) = Row(
-    modifier.semantics { contentDescription = "Rated $rating of 5" },
+    modifier.semantics { contentDescription = str(R.string.rated, rating) },
 ) {
     repeat(5) {
         Icon(

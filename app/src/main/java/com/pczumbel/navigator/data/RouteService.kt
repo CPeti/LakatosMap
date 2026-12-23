@@ -1,5 +1,8 @@
 package com.pczumbel.navigator.data
 
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -49,7 +52,7 @@ object RouteService {
     private const val RETRY_DELAY_MS = 2_000L
 
     private class ServerBusy : Exception(
-        "The routing server is overloaded. Try again in a while, or download the routing data.",
+        str(R.string.route_overloaded),
     )
 
     internal fun isOverload(code: Int, detail: String) = code == 429 || code >= 500 || "watchdog" in detail
@@ -64,7 +67,7 @@ object RouteService {
      * which takes the whole list in one request (`lonlats=a|b|c…`).
      */
     suspend fun route(waypoints: List<GeoPoint>): Result<RoutePlan> {
-        if (waypoints.size < 2) return Result.failure(IllegalArgumentException("Need a start and an end."))
+        if (waypoints.size < 2) return Result.failure(IllegalArgumentException(str(R.string.route_needs_ends)))
 
         val straight = waypoints.zipWithNext().sumOf { (a, b) ->
             haversineMetres(a.latitude, a.longitude, b.latitude, b.longitude)
@@ -86,8 +89,7 @@ object RouteService {
             // The likely case in the field: no signal. Say which routing data would have helped.
             if (e is java.io.IOException && missing.isNotEmpty()) {
                 throw IllegalStateException(
-                    "No connection, and offline routing data for ${missing.joinToString()} isn't " +
-                        "downloaded (Offline maps → Routing data).",
+                    str(R.string.route_no_connection, missing.joinToString()),
                 )
             }
             throw e
@@ -97,7 +99,7 @@ object RouteService {
     private suspend fun online(waypoints: List<GeoPoint>, straight: Double): Result<RoutePlan> = withContext(Dispatchers.IO) {
         runCatching {
             // BRouter takes lon,lat — the reverse of every other coordinate in this app.
-            val lonLats = waypoints.joinToString("|") { "%.6f,%.6f".format(it.longitude, it.latitude) }
+            val lonLats = waypoints.joinToString("|") { "%.6f,%.6f".format(Locale.ROOT, it.longitude, it.latitude) }
             val url = URL(
                 "$ENDPOINT?lonlats=$lonLats&profile=$PROFILE&alternativeidx=0&format=geojson",
             )
@@ -116,8 +118,8 @@ object RouteService {
                 error(
                     when {
                         detail.contains("not found", ignoreCase = true) ->
-                            "No walking route found — a point may be off the routable network."
-                        else -> "Router returned $code. ${detail.take(160)}"
+                            str(R.string.route_none)
+                        else -> str(R.string.route_status, code, detail.take(160))
                     },
                 )
             }
@@ -132,7 +134,7 @@ object RouteService {
         val feature = json.parseToJsonElement(body)
             .jsonObject["features"]!!.jsonArray
             .firstOrNull()?.jsonObject
-            ?: error("Router returned no route.")
+            ?: error(str(R.string.route_empty))
 
         // BRouter reports these as strings, hence the manual parse rather than @Serializable.
         val props = feature["properties"]!!.jsonObject
@@ -142,7 +144,7 @@ object RouteService {
             val pair = it.jsonArray
             GeoPoint(pair[1].jsonPrimitive.content.toDouble(), pair[0].jsonPrimitive.content.toDouble())
         }
-        if (points.isEmpty()) error("Router returned an empty route.")
+        if (points.isEmpty()) error(str(R.string.route_empty))
 
         return RoutePlan(
             points = points,
@@ -156,5 +158,5 @@ object RouteService {
 
 fun formatDuration(seconds: Int): String {
     val minutes = (seconds + 30) / 60
-    return if (minutes >= 60) "${minutes / 60} h ${minutes % 60} min" else "$minutes min"
+    return if (minutes >= 60) str(R.string.hours, minutes / 60) + " " + str(R.string.minutes, minutes % 60) else str(R.string.minutes, minutes)
 }

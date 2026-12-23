@@ -11,7 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
+import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.CatalogueCave
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.CaveSearchIndex
@@ -25,7 +27,10 @@ import com.pczumbel.navigator.map.LayerSource
 import com.pczumbel.navigator.map.MapLayers
 import com.pczumbel.navigator.map.MapyKey
 import com.pczumbel.navigator.map.ScaleMode
+import com.pczumbel.navigator.plural
+import com.pczumbel.navigator.reason
 import com.pczumbel.navigator.route.TourSolver
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.TilePack
 import com.pczumbel.navigator.tiles.TilePackDownloader
 import java.util.UUID
@@ -149,13 +154,13 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun fetchCavesIn(box: BoundingBox) {
         if (fetchingCaves) return
         fetchingCaves = true
-        message = "Fetching cave entrances for this view…"
+        message = str(R.string.fetching_view)
         viewModelScope.launch {
             val result = caveRepo.downloadArea(box, System.currentTimeMillis())
             fetchingCaves = false
             message = result.fold(
-                onSuccess = { "Found $it cave entrances in view" },
-                onFailure = { "Cave fetch failed: ${it.message}" },
+                onSuccess = { str(R.string.fetched_view, it) },
+                onFailure = { str(R.string.fetch_failed, it.reason()) },
             )
         }
     }
@@ -165,13 +170,13 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (fetchingCaves) return
         fetchingCaves = true
         viewModelScope.launch {
-            message = "Fetching the national register…"
+            message = str(R.string.fetching_register)
             val listed = container.register.refresh()
             val mapped = caveRepo.downloadHungary(System.currentTimeMillis()) { message = it }
             fetchingCaves = false
             message = listOf(
-                listed.fold({ "$it caves in the register" }, { "Register failed: ${it.message}" }),
-                mapped.fold({ "$it entrances on the map" }, { "Positions failed: ${it.message}" }),
+                listed.fold({ str(R.string.register_count, it) }, { str(R.string.register_failed, it.reason()) }),
+                mapped.fold({ str(R.string.positions_count, it) }, { str(R.string.positions_failed, it.reason()) }),
             ).joinToString("\n")
         }
     }
@@ -221,16 +226,16 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         layerPrefs.mapyApiKey = key
         if (key.isEmpty()) {
             if (baseLayer.id == MapLayers.MAPY_OUTDOOR.id) chooseBase(MapLayers.OPEN_TOPO)
-            message = "Mapy.com key removed."
+            message = str(R.string.mapy_key_removed)
         } else {
             chooseBase(MapLayers.MAPY_OUTDOOR)
-            message = "Mapy.com key saved."
+            message = str(R.string.mapy_key_saved)
         }
     }
 
     fun downloadArea(name: String, box: BoundingBox, zoomMin: Int, zoomMax: Int) {
         val queue = downloader.downloadableOf(listOf(baseLayer) + overlayLayers)
-        val label = name.ifBlank { "Area %.3f,%.3f".format(camera.lat, camera.lon) }
+        val label = name.ifBlank { str(R.string.area_name, coordinates(camera.lat, camera.lon, 3)) }
         downloader.start(getApplication(), queue, box, zoomMin, zoomMax) { tiles ->
             viewModelScope.launch {
                 container.tilePacks.add(
@@ -326,9 +331,9 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val points = resolvedWaypoints()
         if (points.any { it == null }) {
             message = if (waypoints.contains(Waypoint.MyLocation) && lastFix == null) {
-                "No position fix yet — switch on the locate button first."
+                str(R.string.no_fix_for_route)
             } else {
-                "Set every point before routing."
+                str(R.string.set_every_point)
             }
             return
         }
@@ -349,7 +354,7 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 },
                 onFailure = {
                     route = null
-                    routeError = it.message ?: "Could not plan a route."
+                    routeError = it.reason(R.string.route_failed)
                 },
             )
         }
@@ -396,7 +401,7 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val points = eventPoints.value
         val todo = points.filterNot { it.visited }
         if (todo.isEmpty()) {
-            message = "Every point is visited — nothing left to plan."
+            message = str(R.string.all_points_visited)
             return
         }
         val fixedStart = if (event.startKind == EventEntity.START_POINT && event.startLat != null && event.startLon != null) {
@@ -407,7 +412,7 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val fromHere = points.any { it.visited } || fixedStart == null
         val start = if (fromHere) fixPoint() else fixedStart
         if (start == null) {
-            message = "No position fix — switch on locate, or give the event a fixed start."
+            message = str(R.string.no_fix_for_event)
             return
         }
         val end = if (event.finishAtStart) fixedStart ?: start else null
@@ -423,18 +428,18 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val startWaypoint: Waypoint = if (fromHere) {
             Waypoint.MyLocation
         } else {
-            Waypoint.NamedPoint("Start", start.latitude, start.longitude)
+            Waypoint.NamedPoint(str(R.string.start), start.latitude, start.longitude)
         }
         val stops = order.map { i -> todo[i].let { Waypoint.NamedPoint(it.name, it.lat, it.lon) } }
         val endWaypoint = end?.let {
             if (fromHere && fixedStart == null) Waypoint.MyLocation
-            else Waypoint.NamedPoint("Finish", it.latitude, it.longitude)
+            else Waypoint.NamedPoint(str(R.string.finish), it.latitude, it.longitude)
         }
         editWaypoints { listOf(startWaypoint) + stops + listOfNotNull(endWaypoint) }
         plannerOpen = true
         plannerCollapsed = true
         focusedEventPointId = null
-        message = "Visiting order for ${todo.size} point${if (todo.size == 1) "" else "s"} — routing…"
+        message = plural(R.plurals.visiting_order, todo.size)
         computeRoute()
     }
 
@@ -457,7 +462,7 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         viewModelScope.launch {
             // Fresh install: caves come from the catalogue bundled in the APK, no network needed.
             runCatching { caveRepo.seedFromBundleIfEmpty() }
-                .onSuccess { if (it > 0) message = "Loaded $it cave entrances" }
+                .onSuccess { if (it > 0) message = str(R.string.loaded_entrances, it) }
             // One-time upgrade: caves stored before schema v2 lack cave:ref and their tags. A
             // silent no-op when current; if it fails (no signal) it retries next launch.
             if (caveRepo.needsTagRefresh()) updateCaveData()

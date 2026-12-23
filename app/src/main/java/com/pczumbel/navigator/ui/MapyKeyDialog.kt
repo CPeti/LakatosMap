@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 
 /** Paste-in dialog for the Mapy.com key. Saving it blank (or Clear) removes it. */
 @Composable
@@ -27,12 +29,11 @@ fun MapyKeyDialog(
     var text by remember { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Mapy.com API key") },
+        title = { Text(str(R.string.mapy_key)) },
         text = {
             Column {
                 Text(
-                    "Needed for the Mapy.com outdoor layer. Get a free key at developer.mapy.com. " +
-                        "It is stored on this phone only.",
+                    str(R.string.mapy_key_text),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -40,20 +41,20 @@ fun MapyKeyDialog(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
-                    label = { Text("API key") },
+                    label = { Text(str(R.string.api_key)) },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(text.trim()) }) { Text("Save") }
+            TextButton(onClick = { onSave(text.trim()) }) { Text(str(R.string.save)) }
         },
         dismissButton = {
             Row {
                 if (current.isNotEmpty()) {
-                    TextButton(onClick = { onSave("") }) { Text("Clear") }
+                    TextButton(onClick = { onSave("") }) { Text(str(R.string.clear)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
             }
         },
     )

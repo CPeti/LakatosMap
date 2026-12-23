@@ -5,6 +5,9 @@ import coil.imageLoader
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.request.SuccessResult
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.reason
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -72,15 +75,15 @@ object EventOffline {
         val failures = mutableListOf<String>()
 
         refs.forEachIndexed { i, (ref, name) ->
-            onProgress("Register ${i + 1}/${refs.size}: $name")
+            onProgress(str(R.string.offline_register_progress, i + 1, refs.size, name))
             val entry = Cadastre.fetch(ref).getOrElse {
-                failures += "$name: ${it.message}"
+                failures += "$name: ${it.reason()}"
                 Cadastre.cached(ref) // fall back to an older copy for its photo list
             } ?: return@forEachIndexed
 
             entry.images.forEachIndexed { j, url ->
                 if (photoSaved(context, url)) return@forEachIndexed
-                onProgress("Photos for $name ${j + 1}/${entry.images.size}")
+                onProgress(str(R.string.offline_photo_progress, name, j + 1, entry.images.size))
                 val result = context.imageLoader.execute(
                     ImageRequest.Builder(context)
                         .data(url)
@@ -89,7 +92,7 @@ object EventOffline {
                         .diskCachePolicy(CachePolicy.ENABLED)
                         .build(),
                 )
-                if (result !is SuccessResult) failures += "$name photo ${j + 1}"
+                if (result !is SuccessResult) failures += str(R.string.offline_photo_failed, name, j + 1)
             }
         }
         return Report(status(context, points, lookup), failures)

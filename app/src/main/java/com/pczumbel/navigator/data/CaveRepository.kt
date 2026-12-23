@@ -2,6 +2,8 @@ package com.pczumbel.navigator.data
 
 import android.content.Context
 import androidx.room.Room
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -67,14 +69,14 @@ class CaveRepository(context: Context) {
      * OSM, and the four Slovak caves the old 1 km border used to let through.
      */
     suspend fun downloadHungary(nowMs: Long, onProgress: (String) -> Unit = {}): Result<Int> {
-        onProgress("Querying Overpass for all of Hungary…")
+        onProgress(str(R.string.overpass_query))
         return OverpassClient.fetchHungaryBbox(nowMs).mapCatching { caves ->
-            onProgress("Clipping ${caves.size} entrances to the border…")
+            onProgress(str(R.string.clipping_entrances, caves.size))
             // ~11k border edges × ~8k points: off the main thread.
             val inHungary = withContext(Dispatchers.Default) {
                 caves.filter { HungaryBoundary.contains(appContext, it.lat, it.lon) }
             }
-            onProgress("Saving ${inHungary.size} entrances…")
+            onProgress(str(R.string.saving_entrances, inHungary.size))
             // Chunked so one failure doesn't discard the lot, and so Room isn't handed a
             // single enormous transaction.
             inHungary.chunked(500).forEach { dao.upsertAll(it) }

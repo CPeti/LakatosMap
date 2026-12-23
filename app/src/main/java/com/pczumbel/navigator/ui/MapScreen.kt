@@ -50,6 +50,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.EventEntity
@@ -75,6 +76,7 @@ import com.pczumbel.navigator.map.TerrainMap
 import com.pczumbel.navigator.map.applyCamera
 import com.pczumbel.navigator.map.metresPerPixel
 import com.pczumbel.navigator.map.rememberMapViewWithLifecycle
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.DownloadState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.firstOrNull
@@ -236,7 +238,7 @@ fun MapScreen(
         if (vm.hasLocationPermission) {
             vm.locateMode = LocateMode.FOLLOW
         } else {
-            vm.message = "Location permission denied — the locate button needs it."
+            vm.message = str(R.string.location_denied)
         }
     }
 
@@ -343,7 +345,7 @@ fun MapScreen(
 
                     override fun onFailed(reason: String) {
                         vm.show3d = false
-                        vm.message = "The 3D map can't be shown: $reason"
+                        vm.message = str(R.string.terrain_failed, reason)
                     }
                 },
             )
@@ -505,7 +507,7 @@ fun MapScreen(
                             )
                         }
                     } else if (!eventRepo.addCave(target.eventId, cave)) {
-                        vm.message = "${cave.displayName} is already in this event."
+                        vm.message = str(R.string.already_in_this_event, cave.displayName)
                     }
                 }
                 reopenEventEditor(target.eventId)
@@ -580,7 +582,7 @@ fun MapScreen(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     eventMode -> EventBanner(
-                        name = activeEvent?.name ?: "Event",
+                        name = activeEvent?.name ?: str(R.string.event),
                         visited = eventPoints.count { it.visited },
                         total = eventPoints.size,
                         routing = vm.routing,
@@ -745,13 +747,13 @@ fun MapScreen(
                     val id = activeEventId ?: return@CaveSheet
                     scope.launch {
                         vm.message = if (eventRepo.addCave(id, cave)) {
-                            "Added ${cave.displayName} to ${activeEvent?.name}"
+                            str(R.string.added_to_event, cave.displayName, activeEvent?.name.orEmpty())
                         } else {
-                            "${cave.displayName} is already in ${activeEvent?.name}"
+                            str(R.string.already_in_event, cave.displayName, activeEvent?.name.orEmpty())
                         }
                     }
                 },
-                onCentre = { mapView.controller.animateTo(GeoPoint(cave.lat, cave.lon)) },
+                onCentre = { vm.pendingMove = MapMove.Centre(cave.lat, cave.lon) },
                 onClose = { vm.select(null) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )

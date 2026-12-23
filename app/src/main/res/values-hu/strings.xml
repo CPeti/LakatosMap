@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- General -->
+    <string name="cancel">Mégse</string>
+    <string name="save">Mentés</string>
+    <string name="delete">Törlés</string>
+    <string name="clear">Törlés</string>
+    <string name="close">Bezárás</string>
+    <string name="back">Vissza</string>
+    <string name="add">Hozzáadás</string>
+    <string name="search">Keresés</string>
+    <string name="remove">Eltávolítás</string>
+    <string name="name">Név</string>
+    <string name="coordinates">Koordináták</string>
+    <string name="visited">Voltam</string>
+    <string name="not_visited">Nem voltam</string>
+    <string name="want_to_visit">Tervezett</string>
+    <string name="my_location">Saját helyzetem</string>
+    <string name="search_cave_menu">Barlang keresése…</string>
+    <string name="map_centre">A térkép közepe</string>
+    <string name="coordinates_menu">Koordináták…</string>
+
+    <!-- Tabs -->
+    <string name="tab_map">Térkép</string>
+    <string name="tab_caves">Barlangok</string>
+    <string name="tab_logbook">Napló</string>
+    <string name="tab_more">Egyéb</string>
+
+    <!-- Map -->
+    <string name="search_caves">Barlang keresése</string>
+    <string name="offline_mode">Offline mód</string>
+    <string name="plan_route">Útvonaltervezés</string>
+    <string name="exit_event_mode">Kilépés a versenyből</string>
+    <string name="reset_to_north">Észak felülre</string>
+    <string name="scale_to_ruler">Váltás vonalzóra</string>
+    <string name="scale_to_rings">Váltás távolságkörökre</string>
+    <string name="no_position_yet">Még nincs helyzet</string>
+    <string name="map_layers">Térképrétegek</string>
+    <string name="back_to_2d">Vissza 2D-be</string>
+    <string name="show_in_3d">Megjelenítés 3D-ben</string>
+    <string name="button_3d">3D</string>
+    <string name="events">Versenyek</string>
+    <string name="directions">Útvonal</string>
+    <string name="hide_caves">Barlangok elrejtése</string>
+    <string name="show_caves">Barlangok megjelenítése</string>
+    <string name="centre_on_me">Ugrás a helyzetemre</string>
+    <string name="align_to_heading">Térkép forgatása menetirányba</string>
+    <string name="stop_following">Követés leállítása</string>
+    <string name="location_denied">Nincs helyhozzáférés, pedig a helymeghatározáshoz szükség van rá.</string>
+    <string name="event">Verseny</string>
+    <string name="fetching_view">Barlangbejáratok letöltése erre a területre…</string>
+    <string name="fetching_register">Az országos nyilvántartás letöltése…</string>
+    <string name="mapy_key_removed">Mapy.com kulcs törölve.</string>
+    <string name="mapy_key_saved">Mapy.com kulcs mentve.</string>
+    <string name="no_fix_for_route">Még nincs helyzet. Előbb kapcsold be a helymeghatározást.</string>
+    <string name="set_every_point">Tervezés előtt add meg az összes pontot.</string>
+    <string name="route_failed">Nem sikerült útvonalat tervezni.</string>
+    <string name="all_points_visited">Minden pont érintve, nincs mit tervezni.</string>
+    <string name="no_fix_for_event">Nincs helyzet. Kapcsold be a helymeghatározást, vagy adj meg fix rajtot.</string>
+    <string name="start">Rajt</string>
+    <string name="finish">Cél</string>
+
+    <!-- Cave sheet -->
+    <string name="register_offline">az offline mód be van kapcsolva.</string>
+    <string name="register_unreachable">a nyilvántartás nem érhető el.</string>
+    <string name="event_location">Versenypont</string>
+    <string name="unmark">Visszavonás</string>
+    <string name="mark_visited">Érintve</string>
+    <string name="add_to_route">Útvonalhoz adás</string>
+    <string name="log_visit">Naplózás</string>
+    <string name="add_to_event">Versenyhez adás</string>
+    <string name="centre_on_map">Középre a térképen</string>
+    <string name="location">Hely</string>
+    <string name="custom_event_point">Ennek a versenynek egy saját pontja, nem a listában szereplő barlang.</string>
+    <string name="gallery_caption">országos barlangnyilvántartás</string>
+    <string name="close_photos">Fotók bezárása</string>
+    <string name="entrance_pit">Zsomboly</string>
+    <string name="entrance_doline">Töbör</string>
+    <string name="entrance_sinkhole">Víznyelő</string>
+    <string name="entrance_shaft">Aknás bejárat</string>
+    <string name="entrance_cave">Barlangbejárat</string>
+    <string name="stat_long">hosszú</string>
+    <string name="stat_deep">mély</string>
+    <string name="stat_elevation">tengerszint felett</string>
+    <string name="register_title">Országos Barlangnyilvántartás</string>
+    <string name="register_no_ref">Az OSM-ben nincs kataszteri szám (cave:ref), ezért a barlang nem kereshető ki a nyilvántartásból.</string>
+    <string name="visiting_rules">Látogatási szabályok</string>
+    <string name="open_register_page">Nyilvántartási oldal megnyitása</string>
+    <string name="position_you_entered">Általad megadott hely</string>
+    <string name="osm_details_later">A teljes OSM-adatok a következő barlangletöltéssel érkeznek.</string>
+    <string name="copy_coordinates">Koordináták másolása</string>
+    <string name="website">Weboldal</string>
+    <string name="hide_all_tags">Címkék elrejtése</string>
+    <string name="remove_wish">Törlés a tervezettek közül</string>
+    <string name="your_visits">Túráid</string>
+
+    <!-- OpenStreetMap tags -->
+    <string name="tag_alt_name">Más néven</string>
+    <string name="access">Látogathatóság</string>
+    <string name="protection">Védettség</string>
+    <string name="tag_protection_en">Védettség (angolul)</string>
+    <string name="tag_note">Megjegyzés</string>
+    <string name="tag_note_en">Megjegyzés (angolul)</string>
+    <string name="tag_description">Leírás</string>
+    <string name="tag_fee">Belépődíj</string>
+    <string name="tag_opening_hours">Nyitvatartás</string>
+    <string name="tag_operator">Üzemeltető</string>
+    <string name="tag_cave_type">Barlangtípus</string>
+    <string name="tag_sinkhole_type">Víznyelőtípus</string>
+    <string name="tag_ref_sk">Szlovák nyilvántartási szám</string>
+
+    <!-- Cave search and list -->
+    <string name="search_hint">Barlang neve vagy száma</string>
+    <string name="close_search">Keresés bezárása</string>
+    <string name="search_no_data">Még nincsenek barlangok a telefonon. Frissítsd a barlangadatokat az Egyéb lapon.</string>
+    <string name="list_search_hint">Név, szám vagy település</string>
+    <string name="clear_search">Keresés törlése</string>
+    <string name="filter_on_map">Térképen</string>
+    <string name="length">Hossz</string>
+    <string name="depth">Mélység</string>
+    <string name="settlement">Település</string>
+    <string name="distance_from_centre">A térkép közepétől mérve. A saját helyzetedhez kapcsold be a térképen a helymeghatározást.</string>
+    <string name="no_caves_match">Nincs találat</string>
+    <string name="no_caves_match_hint">Próbálj rövidebb nevet, vagy törölj egy szűrőt.</string>
+    <string name="map_only">Csak térképen</string>
+    <string name="sort">Rendezés</string>
+    <string name="any">Bármelyik</string>
+    <string name="any_settlement">Bármelyik település</string>
+    <string name="sort_length">Leghosszabb elöl</string>
+    <string name="sort_depth">Legmélyebb elöl</string>
+    <string name="sort_distance">Legközelebbi elöl</string>
+    <string name="protection_protected">Védett</string>
+    <string name="protection_special">Megkülönböztetetten védett</string>
+    <string name="protection_strict">Fokozottan védett</string>
+    <string name="access_permit">Nemzetiparki engedéllyel</string>
+    <string name="access_private">Magánterületen</string>
+    <string name="access_locked">Lezárt</string>
+    <string name="access_strict_area">Fokozottan védett területen</string>
+    <string name="access_collapsed">Beomlott, nem látogatható</string>
+
+    <!-- Cave page -->
+    <string name="cave_gone">Ez a barlang már nincs a listában.</string>
+    <string name="not_in_register">Nincs az országos nyilvántartásban</string>
+    <string name="stat_vertical">függőleges kiterjedés</string>
+    <string name="stat_entrances">bejárat</string>
+    <string name="position_unknown">Ismeretlen hely</string>
+    <string name="add_position">Hely megadása</string>
+    <string name="change_position">A megadott hely módosítása</string>
+    <string name="cave_position">A barlang helye</string>
+    <string name="coords_hint">Tizedes fok vagy fok-perc-másodperc</string>
+    <string name="coords_unreadable">Ez nem értelmezhető koordinátaként</string>
+    <string name="use_my_position">A saját helyzetem</string>
+    <string name="use_my_position_no_fix">A saját helyzetem (még nincs meg)</string>
+    <string name="use_map_centre">A térkép közepe</string>
+    <string name="remove_position">Hely törlése</string>
+    <string name="not_on_map">Nincs a térképen</string>
+
+    <!-- Download area -->
+    <string name="download_area">Terület letöltése</string>
+    <string name="download_area_hint">A térkép aktuális nézete lesz letöltve. Letöltés előtt mozgasd és nagyítsd a kívánt területre.</string>
+    <string name="min_zoom">Legkisebb nagyítás</string>
+    <string name="max_zoom">Legnagyobb nagyítás</string>
+    <string name="also_routing_data">Offline útvonaladatok letöltése is</string>
+    <string name="size_unknown">ismeretlen méret</string>
+    <string name="start_download">Letöltés indítása</string>
+
+    <!-- Events -->
+    <string name="new_event">Új verseny</string>
+    <string name="active">\u0020Aktív</string>
+    <string name="all_events">Összes verseny</string>
+    <string name="event_name">A verseny neve</string>
+    <string name="start_my_location">Saját helyzetem (tervezéskor)</string>
+    <string name="finish_at_start">A cél a rajtnál van</string>
+    <string name="event_add_points">Add hozzá a verseny barlangjait és egyéb pontjait.</string>
+    <string name="remove_from_event">Eltávolítás a versenyből</string>
+    <string name="enter_event_mode">Belépés a versenybe</string>
+    <string name="reset_visited">Érintések törlése</string>
+    <string name="delete_event">\u0020Verseny törlése</string>
+    <string name="start_coordinates">A rajt koordinátái</string>
+    <string name="add_location">Pont hozzáadása</string>
+    <string name="name_optional">Név (nem kötelező)</string>
+    <string name="offline">Offline</string>
+    <string name="checking">Ellenőrzés…</string>
+    <string name="offline_nothing">Nincs kataszteri számú barlang, így nincs mit menteni a nyilvántartásból.</string>
+    <string name="starting">Indítás…</string>
+    <string name="offline_refresh">Offline másolat frissítése</string>
+    <string name="offline_save">Nyilvántartás és fotók mentése offline</string>
+
+    <!-- Layers sheet -->
+    <string name="base_map">Alaptérkép</string>
+    <string name="needs_key">API-kulcs kell hozzá: koppints a megadásához (az Egyéb lapon is megtalálod).</string>
+    <string name="overlays">Rétegek az alaptérképen</string>
+    <string name="overlays_hint">Az alaptérkép fölé rajzolva. A Turistautak a jelzett magyar turistautak rétege.</string>
+    <string name="cave_names">Barlangnevek</string>
+    <string name="distance_scale">Távolságmérték</string>
+    <string name="rings_hint">A körök azonos távolságot jelölnek körülötted.</string>
+    <string name="this_area">Ez a terület</string>
+    <string name="download_map">Térkép letöltése offline használatra…</string>
+    <string name="refresh_caves_here">Barlangbejáratok frissítése itt</string>
+    <string name="manage_offline">Offline térképek kezelése</string>
+    <string name="layer_downloadable">Letölthető offline használatra</string>
+    <string name="layer_online_only">Csak online</string>
+    <string name="scale_off">Ki</string>
+    <string name="scale_ruler">Vonalzó</string>
+    <string name="scale_rings">Körök</string>
+
+    <!-- Layers -->
+    <string name="layer_opentopo">OpenTopoMap</string>
+    <string name="layer_opentopo_about">Szintvonalak, ösvények és földutak. Ez az alapértelmezett.</string>
+    <string name="layer_mapy">Mapy.com turista</string>
+    <string name="layer_mapy_about">Éles, nagy felbontású térkép z19-ig, turistajelzésekkel és domborzatárnyékolással.</string>
+    <string name="layer_mapy_note">Minden csempe API-kreditet fogyaszt, ezért csak kisebb területeket tölts le.</string>
+    <string name="layer_esri_topo">Esri World Topo</string>
+    <string name="layer_esri_topo_about">Szintvonalak és ösvények más ábrázolással. Ott hasznos, ahol az OSM hiányos.</string>
+    <string name="layer_esri_note">Az Esri feltételei nem engedik a tömeges letöltést. Csak megtekintésre.</string>
+    <string name="layer_satellite">Műhold (Esri)</string>
+    <string name="layer_satellite_about">Légi felvétel: látszik, hogy a bejárat ritkás erdőben vagy sűrű bozótban van-e.</string>
+    <string name="layer_osm">OpenStreetMap</string>
+    <string name="layer_osm_about">A legjobban olvasható feliratok és helynevek. Domborzat nélkül.</string>
+    <string name="layer_osm_note">Az OSM Alapítvány szabályai tiltják a tömeges letöltést. Csak megtekintésre.</string>
+    <string name="layer_turistautak">Turistautak (jelzések)</string>
+    <string name="layer_turistautak_about">Jelzett magyar turistautak. Bármelyik alaptérképre ráhelyezhető.</string>
+    <string name="layer_volunteer_note">Önkéntesek kis szervere. Csak kisebb területeket tölts le.</string>
+    <string name="layer_turistautak_colour">Turistautak színesben</string>
+    <string name="layer_turistautak_colour_about">Ugyanazok az utak a jelzésük színével.</string>
+    <string name="layer_elevation">Domborzat</string>
+    <string name="layer_elevation_about">Magassági adatok a 3D térképhez.</string>
+    <string name="layer_waymarked">Waymarked Trails</string>
+    <string name="layer_waymarked_about">Nemzetközi túraútvonalak. Alaptérképre helyezhető.</string>
+    <string name="layer_waymarked_note">Önkéntesek működtetik; tömeges letöltés nincs.</string>
+
+    <!-- Logbook -->
+    <string name="logbook_options">Napló lehetőségei</string>
+    <string name="export_menu">Mentés fájlba…</string>
+    <string name="import_menu">Betöltés fájlból…</string>
+    <string name="import_events_menu">Átvétel versenyekből…</string>
+    <string name="stat_underground">a föld alatt</string>
+    <string name="visits_tab">Túrák</string>
+    <string name="no_visits">Még nincs túra</string>
+    <string name="no_visits_hint">Nyiss meg egy barlangot a térképen vagy a listában, és koppints a Naplózás gombra.</string>
+    <string name="no_caves">Még nincs barlang</string>
+    <string name="no_caves_hint">Itt jelennek meg a barlangok, ahol már jártál.</string>
+    <string name="no_wishes">Nincs terv</string>
+    <string name="no_wishes_hint">Koppints egy barlangnál a csillagra, hogy felkerüljön erre a listára.</string>
+    <string name="import_events_none">Ezek a túrák már szerepelnek a naplóban</string>
+    <string name="import_events">Átvétel versenyekből</string>
+    <string name="import_events_hint">A kipipált barlangokat túraként veszi fel, arra a napra, amikor kipipáltad őket.</string>
+
+    <!-- Mapy.com key -->
+    <string name="mapy_key">Mapy.com API-kulcs</string>
+    <string name="api_key">API-kulcs</string>
+
+    <!-- More -->
+    <string name="maps">Térképek</string>
+    <string name="offline_maps">Offline térképek</string>
+    <string name="offline_maps_about">Letöltött területek és útvonaladatok</string>
+    <string name="offline_mode_about">Akkor se töltsön be térképet és nyilvántartási oldalt, ha van térerő</string>
+    <string name="key_set">Beállítva</string>
+    <string name="mapy_key_about">A Mapy.com turistatérképéhez kell</string>
+    <string name="cave_data">Barlangadatok</string>
+    <string name="update_cave_data">Barlangadatok frissítése</string>
+    <string name="updating">Frissítés…</string>
+    <string name="update_cave_data_about">Nyilvántartás és térképi helyek, kb. 3 MB</string>
+    <string name="competition">Verseny</string>
+    <string name="competition_mode">Verseny mód</string>
+    <string name="competition_mode_about">Tájékozódási versenyek: ellenőrző pontok, haladás és a legrövidebb útvonal tervezése</string>
+
+    <!-- Directions -->
+    <string name="choose">Válassz…</string>
+    <string name="badge_start">R</string>
+    <string name="badge_end">C</string>
+    <string name="expand_planner">Tervező megnyitása</string>
+    <string name="collapse_planner">Tervező összecsukása</string>
+    <string name="close_directions">Útvonal bezárása</string>
+    <string name="add_stop">Új megálló</string>
+    <string name="reverse">Megfordítás</string>
+    <string name="route">Tervezés</string>
+    <string name="routing_online">Várakozás az útvonaltervező szerverre…</string>
+    <string name="routing_offline">Számítás a telefonon…</string>
+    <string name="download">Letöltés</string>
+    <string name="computed_offline">offline számítva</string>
+    <string name="computed_online">online számítva</string>
+    <string name="move_up">Feljebb</string>
+    <string name="move_down">Lejjebb</string>
+
+    <!-- Routing data -->
+    <string name="routing_data">Útvonaladatok</string>
+    <string name="coverage_west">Nyugat-Magyarország, benne Budapest, a Budai-hegység, a Pilis, a Bakony és a Mecsek</string>
+    <string name="coverage_east">Kelet-Magyarország, benne a Bükk, Aggtelek és a Zemplén</string>
+    <string name="starting_download">Letöltés indítása…</string>
+    <string name="delete_routing_data">Útvonaladatok törlése</string>
+    <string name="cancel_download">Letöltés megszakítása</string>
+    <string name="download_routing_data">Útvonaladatok letöltése</string>
+
+    <!-- Offline maps -->
+    <string name="importing">Betöltés…</string>
+    <string name="downloaded_areas">Letöltött területek</string>
+    <string name="no_areas">Még nincs. A térképen állj rá egy területre, koppints a rétegek gombra, és válaszd a térkép letöltését.</string>
+    <string name="area_routing_ready">Offline útvonaltervezés: kész</string>
+    <string name="delete_area">Terület törlése</string>
+    <string name="imported_packs">Betöltött térképcsomagok</string>
+    <string name="import_mbtiles">.mbtiles betöltése</string>
+    <string name="delete_archive">Csomag törlése</string>
+
+    <!-- Visits -->
+    <string name="visit_gone">Ez a túra már nem létezik.</string>
+    <string name="edit_visit">Túra szerkesztése</string>
+    <string name="title">Cím</string>
+    <string name="trip_report">Túrabeszámoló</string>
+    <string name="companions">Társak</string>
+    <string name="rating">Értékelés</string>
+    <string name="photo">Fotó</string>
+    <string name="remove_photo">Fotó eltávolítása</string>
+    <string name="adding">Hozzáadás…</string>
+    <string name="add_photos">Fotók hozzáadása</string>
+    <string name="ok">OK</string>
+    <string name="discard_visit">Elveted ezt a túrát?</string>
+    <string name="discard_changes">Elveted a módosításokat?</string>
+    <string name="discard">Elvetés</string>
+    <string name="keep_editing">Szerkesztés folytatása</string>
+    <string name="time_underground">Föld alatt töltött idő</string>
+    <string name="unit_hours">óra</string>
+    <string name="unit_minutes">perc</string>
+    <string name="delete_visit">Túra törlése</string>
+    <string name="delete_visit_confirm">Törlöd ezt a túrát?</string>
+    <string name="delete_visit_text">A beszámoló és az alkalmazásban tárolt fotói törlődnek. Ez nem vonható vissza.</string>
+
+    <!-- Errors and progress -->
+    <string name="route_needs_ends">Kell egy rajt és egy cél.</string>
+    <string name="route_overloaded">Az útvonaltervező szerver túlterhelt. Próbáld később, vagy töltsd le az útvonaladatokat.</string>
+    <string name="route_none">Nincs gyalogos útvonal. Lehet, hogy az egyik pont messze van minden úttól.</string>
+    <string name="route_offline_empty">Az offline tervező nem talált útvonalat.</string>
+    <string name="route_empty">A tervező nem adott útvonalat.</string>
+    <string name="cancelled">Megszakítva</string>
+    <string name="download_failed">A letöltés nem sikerült</string>
+    <string name="register_save_failed">Nem sikerült menteni a nyilvántartás listáját.</string>
+    <string name="photo_unreadable">A fotó nem olvasható.</string>
+    <string name="file_unreadable">A fájl nem nyitható meg.</string>
+    <string name="not_a_logbook">Ez nem naplóból mentett fájl.</string>
+    <string name="no_downloadable_layer">Egyik kiválasztott réteg sem tölthető le.</string>
+    <string name="overpass_query">Magyarország barlangjainak lekérdezése…</string>
+
+    <!-- With values filled in -->
+    <string name="visited_progress">%1$d/%2$d érintve</string>
+    <string name="download_progress">%1$s (%2$d/%3$d) – z%4$d, %5$d/%6$d csempe</string>
+    <string name="fetched_view">%d barlangbejárat ezen a területen</string>
+    <string name="fetch_failed">A barlangok letöltése nem sikerült: %s</string>
+    <string name="register_count">%d barlang a nyilvántartásban</string>
+    <string name="register_failed">A nyilvántartás letöltése nem sikerült: %s</string>
+    <string name="positions_count">%d bejárat a térképen</string>
+    <string name="positions_failed">A helyek letöltése nem sikerült: %s</string>
+    <string name="area_name">Terület: %s</string>
+    <string name="loaded_entrances">%d barlangbejárat betöltve</string>
+    <string name="terrain_failed">A 3D térkép nem jeleníthető meg: %s</string>
+    <string name="terrain_stopped">a nézet leállt</string>
+    <string name="already_in_this_event">%s már szerepel ebben a versenyben.</string>
+    <string name="added_to_event">%1$s hozzáadva ehhez: %2$s</string>
+    <string name="already_in_event">%1$s már szerepel itt: %2$s</string>
+    <string name="distance_away">%s távolságra</string>
+    <string name="photo_number">%d. fotó</string>
+    <string name="entrance_cave_type">Barlangbejárat (%s)</string>
+    <string name="fetching_ref">%s letöltése a termeszetvedelem.hu oldalról…</string>
+    <string name="register_load_failed">Nem tölthető be: %s Ha térerővel egyszer megnyitod, offline is elérhető lesz.</string>
+    <string name="saved_copy_refreshing">Mentett másolat (%s), frissítés folyamatban…</string>
+    <string name="saved_copy_offline">Mentett másolat (%s), offline nem frissíthető</string>
+    <string name="wikipedia_link">Wikipédia: %s</string>
+    <string name="osm_node">OSM-pont: %s</string>
+    <string name="show_all_tags">Mind a(z) %d OSM-címke</string>
+    <string name="search_no_match">Nincs találat a térkép %d bejárata között. A Barlangok lapon az ismeretlen helyű barlangok is ott vannak.</string>
+    <string name="list_count">%,d a listában</string>
+    <string name="over_metres">%d m felett</string>
+    <string name="over_metres_deep">%d m-nél mélyebb</string>
+    <string name="position_unknown_text">A nyilvántartás nem közöl koordinátákat, és az OpenStreetMapen még senki nem jelölte be ezt a barlangot. Ha tudod, hol van, ezen a telefonon megadhatod.</string>
+    <string name="entrances_title">Bejáratok (%d)</string>
+    <string name="rated">Értékelés: 5/%d</string>
+    <string name="rating_choice">5/%d</string>
+    <string name="photo_failed">Egy fotót nem sikerült hozzáadni: %s</string>
+    <string name="hours">%d óra</string>
+    <string name="minutes">%d perc</string>
+    <string name="cave_with_number">%s. sz. barlang</string>
+    <string name="unnamed_entrance">Névtelen bejárat (%s)</string>
+    <string name="register_status">A nyilvántartás hibát adott vissza (%d).</string>
+    <string name="register_no_entry">Nincs nyilvántartási adat ehhez: %s.</string>
+    <string name="register_incomplete">A nyilvántartás listája hiányosnak tűnik (%1$d / %2$s).</string>
+    <string name="clipping_entrances">%d bejárat szűrése az országhatárra…</string>
+    <string name="saving_entrances">%d bejárat mentése…</string>
+    <string name="offline_register_progress">Nyilvántartás %1$d/%2$d: %3$s</string>
+    <string name="offline_photo_progress">%1$s fotói %2$d/%3$d</string>
+    <string name="offline_photo_failed">%1$s, %2$d. fotó</string>
+    <string name="route_offline_error">Offline tervező: %s</string>
+    <string name="overpass_busy">A térképadat-szerver túlterhelt (%d). Várj egy percet, és próbáld újra.</string>
+    <string name="overpass_status">A térképadat-szerver hibát adott vissza (%1$d). %2$s</string>
+    <string name="route_no_connection">Nincs kapcsolat, és a(z) %s offline útvonaladatai nincsenek letöltve (Offline térképek → Útvonaladatok).</string>
+    <string name="route_status">Az útvonaltervező szerver hibát adott vissza (%1$d). %2$s</string>
+    <string name="segment_missing">Nincs útvonaladat ehhez: %s.</string>
+    <string name="server_status">A szerver hibát adott vissza (%d).</string>
+    <string name="download_incomplete">Hiányos letöltés (%1$s / %2$s).</string>
+    <string name="segment_save_failed">Nem sikerült menteni: %s.</string>
+    <string name="tiles_failed">%1$s: %2$d csempe letöltése nem sikerült</string>
+    <string name="download_estimate">≈ %1$d csempe · %2$s</string>
+    <string name="download_includes">Tartalmazza: %s</string>
+    <string name="download_skips">Nem tölthető le, offline üres lesz: %s</string>
+    <string name="routing_data_scope">%1$s – %2$s. Ennél jóval nagyobb területet fed le; csak egyszer kell letölteni.</string>
+    <string name="event_default_name">Verseny %s</string>
+    <string name="no_events">Még nincs verseny. Hozz létre egyet, add hozzá az idei verseny barlangjait és pontjait, majd lépj be a versenybe, hogy csak ezek látszódjanak a térképen.</string>
+    <string name="map_point">Térképpont: %s</string>
+    <string name="points_title">Pontok · %1$d/%2$d érintve</string>
+    <string name="point_name">Pont: %s</string>
+    <string name="point_cave">Barlang · %s</string>
+    <string name="point_location">Hely · %s</string>
+    <string name="coords_examples">Tizedes fok (47.5329, 19.0161) vagy fok-perc-másodperc (47°31\'58\"N 19°00\'58\"E)</string>
+    <string name="delete_event_confirm">Törlöd ezt: %s?</string>
+    <string name="delete_event_text">A verseny és %d pontja törlődik. A lista barlangjait nem érinti.</string>
+    <string name="selected_cave">Kiválasztva: %s</string>
+    <string name="offline_entries">Nyilvántartási adatok %1$d/%2$d</string>
+    <string name="offline_photos">fotók %1$d/%2$d</string>
+    <string name="offline_no_number">%d nyilvántartási szám nélkül</string>
+    <string name="offline_all_saved">minden mentve</string>
+    <string name="offline_saved">Offline mentve: %1$d adatlap, %2$d fotó</string>
+    <string name="export_failed">A mentés nem sikerült: %s</string>
+    <string name="import_failed">A betöltés nem sikerült: %s</string>
+    <string name="export_file">barlangnaplo-%s</string>
+    <string name="last_visit">legutóbb: %s</string>
+    <string name="mapy_key_text">A Mapy.com turistatérképéhez kell. Ingyenes kulcs a developer.mapy.com oldalon kérhető. Csak ezen a telefonon tárolódik.</string>
+    <string name="seconds">%d mp</string>
+    <string name="routing_downloading">Útvonaladatok letöltése: %1$s / %2$s</string>
+    <string name="routing_data_failed">Útvonaladatok: %s</string>
+    <string name="routing_offer">Ehhez az útvonalhoz online szerver kell, ami lassú lehet. A terület útvonaladataival a telefon pár másodperc alatt kiszámolja, térerő nélkül is.</string>
+    <string name="download_size">Letöltés (%s)</string>
+    <string name="route_details">%1$s légvonalban · %2$.1f× kerülő · %3$s</string>
+    <string name="routing_data_about">Ezzel térerő nélkül is működik az útvonaltervezés. Csak rögzített, 5°-os darabokban létezik, ezért egy darab nagy területet fed le.</string>
+    <string name="not_downloaded">Nincs letöltve · %s</string>
+    <string name="downloading">Letöltés: %1$s / %2$s</string>
+    <string name="ready_offline">Offline használható · %s</string>
+    <string name="failed">Nem sikerült: %s</string>
+    <string name="pack_imported">Betöltve: %1$s (%2$s)</string>
+    <string name="area_routing_needs">Offline útvonaltervezés: hiányzik %s</string>
+    <string name="pack_details">z%1$d–%2$d · %3$d csempe · ~%4$s</string>
+    <string name="clear_tiles_failed">A csempék törlése nem sikerült: %s</string>
+    <string name="import_mbtiles_about">Tölts be egy .mbtiles fájlt, és teljesen offline, térképszerver nélkül is működik. QGIS-szel vagy tilemakerrel készíthető.</string>
+
+    <!-- Not tied to one screen -->
+    <string name="language">Nyelv</string>
+    <string name="no_connection">nincs internetkapcsolat.</string>
+    <string name="unknown_error">ismeretlen hiba</string>
+    <string name="timed_out">a szerver nem válaszolt időben.</string>
+    <string name="reg_number">Kataszteri szám</string>
+    <string name="reg_vertical">Vertikális kiterjedés</string>
+    <string name="reg_elevation">Magasság</string>
+    <string name="reg_plot">Hrsz</string>
+    <string name="reg_park">NP Igazgatóság</string>
+    <string name="reg_authority">Hatóság</string>
+    <string name="reg_permits">Kutatási engedélyek száma</string>
+    <string name="reg_synonyms">Szinonímák</string>
+    <string name="reg_bats">Denevér korlátozás</string>
+    <string name="reg_group_size">Maximális csoportlétszám</string>
+    <string name="reg_groups_daily">Napi maximális csoportszám</string>
+    <string name="reg_electric_only">Csak elektromos lámpa használható</string>
+    <string name="reg_with_researchers">Csak kutatócsoporttal látogatható</string>
+    <string name="reg_research_only">Csak kutatási céllal látogatható</string>
+    <string name="reg_clean_clothes">Csak tiszta ruhában látogatható</string>
+
+    <!-- Counted things -->
+    <plurals name="visits">
+        <item quantity="one">%d túra</item>
+        <item quantity="other">%d túra</item>
+    </plurals>
+    <plurals name="caves_visited">
+        <item quantity="one">%d barlang érintve</item>
+        <item quantity="other">%d barlang érintve</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">%d fotó</item>
+        <item quantity="other">%d fotó</item>
+    </plurals>
+    <plurals name="entrances">
+        <item quantity="one">%d bejárat</item>
+        <item quantity="other">%d bejárat</item>
+    </plurals>
+    <plurals name="visit_word">
+        <item quantity="one">túra</item>
+        <item quantity="other">túra</item>
+    </plurals>
+    <plurals name="cave_word">
+        <item quantity="one">barlang</item>
+        <item quantity="other">barlang</item>
+    </plurals>
+    <plurals name="added_visits">
+        <item quantity="one">%d túra felvéve</item>
+        <item quantity="other">%d túra felvéve</item>
+    </plurals>
+    <plurals name="exported_visits">
+        <item quantity="one">%d túra kimentve</item>
+        <item quantity="other">%d túra kimentve</item>
+    </plurals>
+    <plurals name="imported_visits">
+        <item quantity="one">%d új vagy frissebb túra betöltve</item>
+        <item quantity="other">%d új vagy frissebb túra betöltve</item>
+    </plurals>
+    <plurals name="visiting_order">
+        <item quantity="one">Sorrend %d ponthoz, útvonaltervezés…</item>
+        <item quantity="other">Sorrend %d ponthoz, útvonaltervezés…</item>
+    </plurals>
+    <plurals name="saved_with_failures">
+        <item quantity="one">Mentve, %1$d hibával: %2$s</item>
+        <item quantity="other">Mentve, %1$d hibával: %2$s</item>
+    </plurals>
+    <plurals name="event_points">
+        <item quantity="one">%1$d pont · %2$d érintve</item>
+        <item quantity="other">%1$d pont · %2$d érintve</item>
+    </plurals>
+</resources>

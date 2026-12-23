@@ -1,5 +1,9 @@
 package com.pczumbel.navigator.data
 
+import androidx.annotation.StringRes
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.Strings
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -95,14 +99,19 @@ class CaveCatalogue(register: CaveRegister, caves: CaveRepository, logbook: Logb
 
     /** Null until first loaded. Built at launch, so the list is ready by the time it's opened. */
     val caves: StateFlow<List<CatalogueCave>?> =
-        combine(register.list, caves.observeAll(), logbook.positions) { r, c, p -> buildCatalogue(r.caves, c, p) }
+        // The language is in there because unnamed entrances are named by the app.
+        combine(register.list, caves.observeAll(), logbook.positions, Strings.language) { r, c, p, _ ->
+            buildCatalogue(r.caves, c, p)
+        }
             .stateIn(scope, SharingStarted.Eagerly, null)
 
     suspend fun find(key: String): CatalogueCave? = caves.filterNotNull().first().firstOrNull { key in it.keys }
 }
 
-enum class CaveSort(val label: String) {
-    NAME("Name"), LENGTH("Longest first"), DEPTH("Deepest first"), DISTANCE("Nearest first")
+enum class CaveSort(@StringRes private val labelRes: Int) {
+    NAME(R.string.name), LENGTH(R.string.sort_length), DEPTH(R.string.sort_depth), DISTANCE(R.string.sort_distance);
+
+    val label: String get() = str(labelRes)
 }
 
 data class CaveFilter(
@@ -159,17 +168,42 @@ fun filterCaves(
 
 /** The register's Hungarian wording in the app's language; unknown values pass through. */
 fun protectionLabel(hu: String): String = when (hu) {
-    "védett" -> "Protected"
-    "megkülönböztetetten védett" -> "Specially protected"
-    "fokozottan védett" -> "Strictly protected"
+    "védett" -> str(R.string.protection_protected)
+    "megkülönböztetetten védett" -> str(R.string.protection_special)
+    "fokozottan védett" -> str(R.string.protection_strict)
     else -> hu
 }
 
 fun accessLabel(hu: String): String = when {
-    hu.startsWith("NPI hozzájárulásával") -> "National park permit needed"
-    hu.startsWith("magánterületen") -> "On private land"
-    hu == "lezárt" -> "Locked"
-    hu.startsWith("fokozottan védett területen") -> "In strictly protected area"
-    hu.startsWith("beomlott") -> "Collapsed, not visitable"
+    hu.startsWith("NPI hozzájárulásával") -> str(R.string.access_permit)
+    hu.startsWith("magánterületen") -> str(R.string.access_private)
+    hu == "lezárt" -> str(R.string.access_locked)
+    hu.startsWith("fokozottan védett területen") -> str(R.string.access_strict_area)
+    hu.startsWith("beomlott") -> str(R.string.access_collapsed)
+    else -> hu
+}
+
+/** A field name on a cave's register page. The values themselves stay as the register has them. */
+fun registerLabel(hu: String): String = when (hu) {
+    "Kataszteri szám" -> str(R.string.reg_number)
+    "Hossz" -> str(R.string.length)
+    "Vertikális kiterjedés" -> str(R.string.reg_vertical)
+    "Mélység" -> str(R.string.depth)
+    "Magasság" -> str(R.string.reg_elevation)
+    "Település" -> str(R.string.settlement)
+    "Hrsz" -> str(R.string.reg_plot)
+    "Védettség" -> str(R.string.protection)
+    "Látogathatóság" -> str(R.string.access)
+    "NP Igazgatóság" -> str(R.string.reg_park)
+    "Hatóság" -> str(R.string.reg_authority)
+    "Kutatási engedélyek száma" -> str(R.string.reg_permits)
+    "Szinonímák" -> str(R.string.reg_synonyms)
+    "Denevér korlátozás" -> str(R.string.reg_bats)
+    "Maximális csoportlétszám" -> str(R.string.reg_group_size)
+    "Napi maximális csoportszám" -> str(R.string.reg_groups_daily)
+    "Csak elektromos lámpa használható" -> str(R.string.reg_electric_only)
+    "Csak kutatócsoporttal látogatható" -> str(R.string.reg_with_researchers)
+    "Csak kutatási céllal látogatható" -> str(R.string.reg_research_only)
+    "Csak tiszta ruhában látogatható" -> str(R.string.reg_clean_clothes)
     else -> hu
 }

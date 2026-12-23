@@ -20,9 +20,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.map.AVG_TILE_BYTES
 import com.pczumbel.navigator.map.LayerSource
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.TilePackDownloader
 import com.pczumbel.navigator.tiles.formatBytes
 import org.osmdroid.util.BoundingBox
@@ -47,10 +49,10 @@ fun DownloadAreaSheet(
     }
 
     Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
-        Text("Download this area", style = MaterialTheme.typography.titleLarge)
+        Text(str(R.string.download_area), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(4.dp))
         Text(
-            "The current map view defines the area. Pan and zoom to frame it before downloading.",
+            str(R.string.download_area_hint),
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(16.dp))
@@ -58,30 +60,30 @@ fun DownloadAreaSheet(
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Name") },
+            label = { Text(str(R.string.name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(16.dp))
 
-        ZoomStepper("Min zoom", zoomMin, 6, zoomMax) { zoomMin = it }
-        ZoomStepper("Max zoom", zoomMax, zoomMin, 17) { zoomMax = it }
+        ZoomStepper(str(R.string.min_zoom), zoomMin, 6, zoomMax) { zoomMin = it }
+        ZoomStepper(str(R.string.max_zoom), zoomMax, zoomMin, 17) { zoomMax = it }
 
         Spacer(Modifier.height(12.dp))
         Text(
-            "≈ $estimate tiles · ${formatBytes(estimate * AVG_TILE_BYTES)}",
+            str(R.string.download_estimate, estimate, formatBytes(estimate * AVG_TILE_BYTES)),
             style = MaterialTheme.typography.bodyMedium,
         )
         if (downloadable.isNotEmpty()) {
             Text(
-                "Includes: ${downloadable.joinToString(", ") { it.label }}",
+                str(R.string.download_includes, downloadable.joinToString(", ") { it.label }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (skipped.isNotEmpty()) {
             Text(
-                "Not downloadable, will be blank offline: ${skipped.joinToString(", ") { it.label }}",
+                str(R.string.download_skips, skipped.joinToString(", ") { it.label }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -98,17 +100,13 @@ fun DownloadAreaSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = withRouting, onCheckedChange = { withRouting = it })
                 Column {
-                    Text("Also download offline routing data", style = MaterialTheme.typography.bodyMedium)
+                    Text(str(R.string.also_routing_data), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "${missingRouting.joinToString()} — " +
-                            missingRouting.joinToString(" + ") {
-                                when (it) {
-                                    "E15_N45" -> "~124 MB"
-                                    "E20_N45" -> "~65 MB"
-                                    else -> "size unknown"
-                                }
-                            } +
-                            ". Covers far more than this area; only needed once.",
+                        str(
+                            R.string.routing_data_scope,
+                            missingRouting.joinToString(),
+                            missingRouting.joinToString(" + ") { ROUTING_DATA_SIZES[it] ?: str(R.string.size_unknown) },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -125,7 +123,7 @@ fun DownloadAreaSheet(
             enabled = estimate in 1..200_000,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Start download")
+            Text(str(R.string.start_download))
         }
     }
 }

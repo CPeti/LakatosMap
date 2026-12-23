@@ -45,12 +45,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
+import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.CavePosition
 import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.accessLabel
 import com.pczumbel.navigator.data.parseCoordinates
 import com.pczumbel.navigator.data.protectionLabel
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.launch
 
 /** One cave from the cadastre, whether or not it has a known position. */
@@ -84,7 +87,7 @@ fun CaveDetailScreen(
     ) { padding ->
         if (cave == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                if (caves == null) CircularProgressIndicator() else Text("This cave is no longer in the catalogue.")
+                if (caves == null) CircularProgressIndicator() else Text(str(R.string.cave_gone))
             }
             return@Scaffold
         }
@@ -96,15 +99,15 @@ fun CaveDetailScreen(
         ) {
             Text(cave.name, style = MaterialTheme.typography.headlineMedium)
             Text(
-                listOfNotNull(cave.ref, cave.settlement, if (cave.inRegister) null else "Not in the national register")
+                listOfNotNull(cave.ref, cave.settlement, if (cave.inRegister) null else str(R.string.not_in_register))
                     .joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             StatRow(
                 listOfNotNull(
-                    cave.lengthM?.let { formatMetres(it) to "long" },
-                    cave.verticalM?.let { formatMetres(it) to "vertical extent" },
-                    if (cave.entrances.size > 1) "${cave.entrances.size}" to "entrances" else null,
+                    cave.lengthM?.let { formatMetres(it) to str(R.string.stat_long) },
+                    cave.verticalM?.let { formatMetres(it) to str(R.string.stat_vertical) },
+                    if (cave.entrances.size > 1) "${cave.entrances.size}" to str(R.string.stat_entrances) else null,
                 ),
                 Modifier.padding(top = 20.dp),
             )
@@ -120,30 +123,29 @@ fun CaveDetailScreen(
                     Button(contentPadding = tight, onClick = {
                         mapVm.showCave(cave)
                         onGoToMap()
-                    }) { IconLabel(Icons.Rounded.Map, "Map") }
+                    }) { IconLabel(Icons.Rounded.Map, str(R.string.tab_map)) }
                     FilledTonalButton(contentPadding = tight, onClick = {
                         mapVm.showCave(cave)
                         mapVm.select(null)
                         mapVm.openPlannerTo(entrance)
                         onGoToMap()
-                    }) { IconLabel(Icons.Rounded.Directions, "Directions") }
+                    }) { IconLabel(Icons.Rounded.Directions, str(R.string.directions)) }
                 }
-                OutlinedButton(contentPadding = tight, onClick = onLogVisit) { IconLabel(Icons.Rounded.EditNote, "Log visit") }
+                OutlinedButton(contentPadding = tight, onClick = onLogVisit) { IconLabel(Icons.Rounded.EditNote, str(R.string.log_visit)) }
             }
 
             if (cave.entrances.isEmpty()) {
                 Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Position not known", style = MaterialTheme.typography.titleSmall)
+                        Text(str(R.string.position_unknown), style = MaterialTheme.typography.titleSmall)
                         Muted(
-                            "The register doesn't publish coordinates, and nobody has mapped this cave in " +
-                                "OpenStreetMap. If you know where it is, you can add it on this phone.",
+                            str(R.string.position_unknown_text),
                         )
-                        TextButton(onClick = { positioning = true }) { Text("Add position") }
+                        TextButton(onClick = { positioning = true }) { Text(str(R.string.add_position)) }
                     }
                 }
             } else if (custom != null) {
-                TextButton(onClick = { positioning = true }) { Text("Change the position you entered") }
+                TextButton(onClick = { positioning = true }) { Text(str(R.string.change_position)) }
             }
 
             val mine = visits.filter { v -> v.caveKeys.any { it in cave.keys } }
@@ -153,7 +155,7 @@ fun CaveDetailScreen(
             if (cave.ref != null) RegisterSection(cave.ref, register)
 
             if (cave.entrances.size > 1) {
-                SectionTitle("Entrances (${cave.entrances.size})")
+                SectionTitle(str(R.string.entrances_title, cave.entrances.size))
                 cave.entrances.forEach { entrance ->
                     Text(
                         entrance.displayName,
@@ -170,7 +172,7 @@ fun CaveDetailScreen(
 
         if (positioning) {
             PositionDialog(
-                current = custom?.let { "%.6f, %.6f".format(java.util.Locale.ROOT, it.lat, it.lon) } ?: "",
+                current = custom?.let { coordinates(it.lat, it.lon) } ?: "",
                 myPosition = mapVm.lastFix?.let { it.latitude to it.longitude },
                 mapCentre = mapVm.camera.lat to mapVm.camera.lon,
                 canRemove = custom != null,
@@ -208,26 +210,26 @@ private fun PositionDialog(
     val parsed = parseCoordinates(text)
     fun fill(p: Pair<Double, Double>) {
         // ROOT: a Hungarian locale would write a decimal comma, which can't be read back.
-        text = "%.6f, %.6f".format(java.util.Locale.ROOT, p.first, p.second)
+        text = coordinates(p.first, p.second)
     }
     AlertDialog(
         modifier = Modifier.imePadding(),
         onDismissRequest = onDismiss,
-        title = { Text("Cave position") },
+        title = { Text(str(R.string.cave_position)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text("Coordinates") },
+                    label = { Text(str(R.string.coordinates)) },
                     placeholder = { Text("47.5329, 19.0161") },
                     isError = text.isNotBlank() && parsed == null,
                     supportingText = {
                         Text(
                             when {
-                                text.isBlank() -> "Decimal, or degrees-minutes-seconds"
-                                parsed == null -> "Can't read that as coordinates"
-                                else -> "%.5f, %.5f".format(java.util.Locale.ROOT, parsed.first, parsed.second)
+                                text.isBlank() -> str(R.string.coords_hint)
+                                parsed == null -> str(R.string.coords_unreadable)
+                                else -> coordinates(parsed.first, parsed.second, 5)
                             },
                         )
                     },
@@ -235,13 +237,13 @@ private fun PositionDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 TextButton(onClick = { myPosition?.let(::fill) }, enabled = myPosition != null) {
-                    Text(if (myPosition != null) "Use my position" else "Use my position (no fix yet)")
+                    Text(if (myPosition != null) str(R.string.use_my_position) else str(R.string.use_my_position_no_fix))
                 }
-                TextButton(onClick = { fill(mapCentre) }) { Text("Use the middle of the map") }
-                if (canRemove) TextButton(onClick = onRemove) { Text("Remove position") }
+                TextButton(onClick = { fill(mapCentre) }) { Text(str(R.string.use_map_centre)) }
+                if (canRemove) TextButton(onClick = onRemove) { Text(str(R.string.remove_position)) }
             }
         },
-        confirmButton = { TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) { Text(str(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }

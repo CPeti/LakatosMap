@@ -1,5 +1,8 @@
 package com.pczumbel.navigator.map
 
+import androidx.annotation.StringRes
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourcePolicy
 import org.osmdroid.tileprovider.tilesource.XYTileSource
@@ -13,19 +16,23 @@ import org.osmdroid.util.MapTileIndex
  */
 data class LayerSource(
     val id: String,
-    val label: String,
-    val description: String,
+    @StringRes private val labelRes: Int,
+    @StringRes private val descriptionRes: Int,
     val attribution: String,
     val tileSource: OnlineTileSourceBase,
     val bulkDownloadable: Boolean,
-    val downloadNote: String? = null,
+    @StringRes private val downloadNoteRes: Int? = null,
     /**
      * How large this layer's tiles are drawn, relative to osmdroid's DPI-scaled default.
      * Below 1 the map is drawn smaller, labels included, and finer zoom levels are fetched
      * for the same view.
      */
     val tileScale: Float = 1f,
-)
+) {
+    val label: String get() = str(labelRes)
+    val description: String get() = str(descriptionRes)
+    val downloadNote: String? get() = downloadNoteRes?.let { str(it) }
+}
 
 /** Esri serves z/y/x, not the z/x/y that XYTileSource assumes. */
 private class ZYXTileSource(
@@ -105,12 +112,12 @@ object MapLayers {
 
     val OPEN_TOPO = LayerSource(
         id = "opentopo",
-        label = "OpenTopoMap",
-        description = "Contours, paths and tracks. The default.",
+        labelRes = R.string.layer_opentopo,
+        descriptionRes = R.string.layer_opentopo_about,
         attribution = "© OpenTopoMap (CC-BY-SA)",
         bulkDownloadable = true,
         tileSource = XYTileSource(
-            "OpenTopoMap", 4, 17, 256, ".png",
+            str(R.string.layer_opentopo), 4, 17, 256, ".png",
             arrayOf(
                 "https://a.tile.opentopomap.org/",
                 "https://b.tile.opentopomap.org/",
@@ -123,11 +130,11 @@ object MapLayers {
 
     val MAPY_OUTDOOR = LayerSource(
         id = "mapy_outdoor",
-        label = "Mapy.com outdoor",
-        description = "Sharp high-res tiles to z19, trail marks and hillshading built in.",
+        labelRes = R.string.layer_mapy,
+        descriptionRes = R.string.layer_mapy_about,
         attribution = "© Seznam.cz",
         bulkDownloadable = true,
-        downloadNote = "Every tile spends API credits — keep offline areas modest.",
+        downloadNoteRes = R.string.layer_mapy_note,
         // Mapy's labels are baked into the raster and come out large on a phone; drawing the
         // tiles at 75% shrinks the text to match the other layers. Costs ~1.8× the tiles
         // (and API credits) per screen.
@@ -137,11 +144,11 @@ object MapLayers {
 
     val ESRI_TOPO = LayerSource(
         id = "esri_topo",
-        label = "Esri World Topo",
-        description = "Contours and trails with different cartography. Useful where OSM topo is thin.",
+        labelRes = R.string.layer_esri_topo,
+        descriptionRes = R.string.layer_esri_topo_about,
         attribution = "© Esri, HERE, Garmin, USGS",
         bulkDownloadable = false,
-        downloadNote = "Esri's terms don't permit bulk tile download. Viewing only.",
+        downloadNoteRes = R.string.layer_esri_note,
         tileSource = ZYXTileSource(
             "EsriWorldTopo", 0, 19,
             arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/"),
@@ -152,11 +159,11 @@ object MapLayers {
 
     val ESRI_IMAGERY = LayerSource(
         id = "esri_imagery",
-        label = "Satellite (Esri)",
-        description = "Aerial imagery — shows whether an entrance sits in open forest or dense scrub.",
+        labelRes = R.string.layer_satellite,
+        descriptionRes = R.string.layer_satellite_about,
         attribution = "© Esri, Maxar, Earthstar Geographics",
         bulkDownloadable = false,
-        downloadNote = "Esri's terms don't permit bulk tile download. Viewing only.",
+        downloadNoteRes = R.string.layer_esri_note,
         tileSource = ZYXTileSource(
             "EsriWorldImagery", 0, 19,
             arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"),
@@ -167,11 +174,11 @@ object MapLayers {
 
     val OSM_CARTO = LayerSource(
         id = "osm",
-        label = "OpenStreetMap",
-        description = "Clearest labels and place names. No terrain.",
+        labelRes = R.string.layer_osm,
+        descriptionRes = R.string.layer_osm_about,
         attribution = "© OpenStreetMap contributors (ODbL)",
         bulkDownloadable = false,
-        downloadNote = "The OSM Foundation tile policy forbids bulk download. Viewing only.",
+        downloadNoteRes = R.string.layer_osm_note,
         tileSource = XYTileSource(
             "OpenStreetMapCarto", 0, 19, 256, ".png",
             arrayOf("https://tile.openstreetmap.org/"),
@@ -192,11 +199,11 @@ object MapLayers {
      */
     val TURISTAUTAK = LayerSource(
         id = "turistautak",
-        label = "Turistautak (trail marks)",
-        description = "Hungarian waymarked hiking trails. Overlay — pairs with any base map.",
+        labelRes = R.string.layer_turistautak,
+        descriptionRes = R.string.layer_turistautak_about,
         attribution = "Turistautak: Kolesár / openstreetmap.hu",
         bulkDownloadable = true,
-        downloadNote = "Small volunteer-run server. Download modest areas only.",
+        downloadNoteRes = R.string.layer_volunteer_note,
         tileSource = XYTileSource(
             "Turistautak", 8, 17, 256, ".png",
             arrayOf(
@@ -211,11 +218,11 @@ object MapLayers {
 
     val TURISTAUTAK_COLOUR = LayerSource(
         id = "turistautak_szin",
-        label = "Turistautak colour",
-        description = "The same trails rendered in their blaze colours.",
+        labelRes = R.string.layer_turistautak_colour,
+        descriptionRes = R.string.layer_turistautak_colour_about,
         attribution = "Turistautak: Kolesár / openstreetmap.hu",
         bulkDownloadable = true,
-        downloadNote = "Small volunteer-run server. Download modest areas only.",
+        downloadNoteRes = R.string.layer_volunteer_note,
         tileSource = XYTileSource(
             "TuristautakSzin", 8, 17, 256, ".png",
             arrayOf(
@@ -231,8 +238,8 @@ object MapLayers {
     /** Heights for the 3D map, not a picture: each pixel's colour is an elevation. Not selectable. */
     val TERRAIN = LayerSource(
         id = "terrain",
-        label = "Elevation",
-        description = "Ground heights for the 3D map.",
+        labelRes = R.string.layer_elevation,
+        descriptionRes = R.string.layer_elevation_about,
         attribution = "Terrain Tiles (Mapzen, AWS Open Data)",
         bulkDownloadable = true,
         tileSource = XYTileSource(
@@ -245,11 +252,11 @@ object MapLayers {
 
     val WAYMARKED_HIKING = LayerSource(
         id = "waymarked",
-        label = "Waymarked Trails",
-        description = "International hiking routes. Overlay.",
+        labelRes = R.string.layer_waymarked,
+        descriptionRes = R.string.layer_waymarked_about,
         attribution = "© waymarkedtrails.org (CC-BY-SA)",
         bulkDownloadable = false,
-        downloadNote = "Volunteer-run; bulk download not offered.",
+        downloadNoteRes = R.string.layer_waymarked_note,
         tileSource = XYTileSource(
             "WaymarkedHiking", 0, 18, 256, ".png",
             arrayOf("https://tile.waymarkedtrails.org/hiking/"),

@@ -1,5 +1,6 @@
 package com.pczumbel.navigator.data
 
+import com.pczumbel.navigator.Strings
 import java.text.Normalizer
 import kotlin.math.asin
 import kotlin.math.cos
@@ -108,4 +109,4 @@ fun haversineMetres(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Dou
 }
 
 fun formatDistance(metres: Double): String =
-    if (metres >= 1000) "%.1f km".format(metres / 1000) else "%.0f m".format(metres)
+    if (metres >= 1000) "%.1f km".format(Strings.locale, metres / 1000) else "%.0f m".format(Strings.locale, metres)

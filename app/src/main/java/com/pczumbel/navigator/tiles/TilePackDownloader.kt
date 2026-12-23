@@ -1,7 +1,9 @@
 package com.pczumbel.navigator.tiles
 
 import android.content.Context
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.map.LayerSource
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -64,7 +66,7 @@ class TilePackDownloader {
         if (_state.value is DownloadState.Running) return
         val queue = downloadableOf(layers)
         if (queue.isEmpty()) {
-            _state.value = DownloadState.Failed(0, "No selected layer permits offline download.")
+            _state.value = DownloadState.Failed(0, str(R.string.no_downloadable_layer))
             return
         }
         cancelled = false
@@ -109,7 +111,7 @@ class TilePackDownloader {
             override fun onTaskFailed(errors: Int) {
                 // Partial downloads still leave usable tiles, so carry on to the next layer
                 // rather than discarding what succeeded.
-                _state.value = DownloadState.Failed(errors, "${layer.label}: $errors tiles failed")
+                _state.value = DownloadState.Failed(errors, str(R.string.tiles_failed, layer.label, errors))
                 task = null
             }
 

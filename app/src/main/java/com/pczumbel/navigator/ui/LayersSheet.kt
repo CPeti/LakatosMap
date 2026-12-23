@@ -27,9 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.map.LayerSource
 import com.pczumbel.navigator.map.MapLayers
 import com.pczumbel.navigator.map.ScaleMode
+import com.pczumbel.navigator.str
 
 @Composable
 fun LayersSheet(
@@ -52,9 +54,9 @@ fun LayersSheet(
             .padding(horizontal = 20.dp)
             .padding(bottom = 32.dp),
     ) {
-        Text("Map layers", style = MaterialTheme.typography.titleLarge)
+        Text(str(R.string.map_layers), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(24.dp))
-        GroupLabel("Base map")
+        GroupLabel(str(R.string.base_map))
         Spacer(Modifier.height(4.dp))
         MapLayers.bases.forEach { layer ->
             LayerRow(
@@ -66,7 +68,7 @@ fun LayersSheet(
             }
             if (layer.id == MapLayers.MAPY_OUTDOOR.id && !mapyKeySet) {
                 Text(
-                    "Needs an API key: tap to enter one (also under More).",
+                    str(R.string.needs_key),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(start = 56.dp),
@@ -75,9 +77,9 @@ fun LayersSheet(
         }
 
         Spacer(Modifier.height(24.dp))
-        GroupLabel("Overlays")
+        GroupLabel(str(R.string.overlays))
         Text(
-            "Drawn on top of the base map. Turistautak is the Hungarian waymarked-trail layer.",
+            str(R.string.overlays_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -101,13 +103,13 @@ fun LayersSheet(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Switch(checked = showCaveNames, onCheckedChange = onToggleCaveNames)
-            Text("Cave names", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+            Text(str(R.string.cave_names), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
         }
 
         Spacer(Modifier.height(24.dp))
-        GroupLabel("Distance scale")
+        GroupLabel(str(R.string.distance_scale))
         Text(
-            "Rings are circles of equal distance around your position.",
+            str(R.string.rings_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -123,16 +125,16 @@ fun LayersSheet(
         }
 
         Spacer(Modifier.height(24.dp))
-        GroupLabel("This area")
+        GroupLabel(str(R.string.this_area))
         Spacer(Modifier.height(8.dp))
         Button(onClick = onDownloadArea, modifier = Modifier.fillMaxWidth()) {
-            Text("Download map for offline use…")
+            Text(str(R.string.download_map))
         }
         OutlinedButton(onClick = onFetchCaves, modifier = Modifier.fillMaxWidth()) {
-            Text("Refresh cave entrances here")
+            Text(str(R.string.refresh_caves_here))
         }
         TextButton(onClick = onOpenPacks, modifier = Modifier.fillMaxWidth()) {
-            Text("Manage offline maps")
+            Text(str(R.string.manage_offline))
         }
     }
 }
@@ -165,9 +167,9 @@ private fun LayerRow(
                         Icons.Rounded.CloudOff
                     },
                     contentDescription = if (layer.bulkDownloadable) {
-                        "Can be downloaded for offline use"
+                        str(R.string.layer_downloadable)
                     } else {
-                        "Online only"
+                        str(R.string.layer_online_only)
                     },
                     modifier = Modifier.height(15.dp),
                     tint = if (layer.bulkDownloadable) {

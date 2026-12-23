@@ -3,6 +3,8 @@ package com.pczumbel.navigator.data
 import btools.router.OsmNodeNamed
 import btools.router.RoutingContext
 import btools.router.RoutingEngine
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -73,13 +75,13 @@ object OfflineRouter {
                     engine.errorMessage?.let { msg ->
                         error(
                             if (msg.contains("not found", ignoreCase = true) || msg.contains("no track", ignoreCase = true)) {
-                                "No walking route found — a point may be off the routable network."
+                                str(R.string.route_none)
                             } else {
-                                "Offline router: $msg"
+                                str(R.string.route_offline_error, msg)
                             },
                         )
                     }
-                    val track = engine.foundTrack ?: error("Offline router returned no route.")
+                    val track = engine.foundTrack ?: error(str(R.string.route_offline_empty))
 
                     RoutePlan(
                         points = track.nodes.map { GeoPoint(it.iLat / 1e6 - 90.0, it.iLon / 1e6 - 180.0) },

@@ -1,4 +1,514 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LakatosMap</string>
+    <string name="app_name" translatable="false">LakatosMap</string>
+
+    <!-- General -->
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="clear">Clear</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="add">Add</string>
+    <string name="search">Search</string>
+    <string name="remove">Remove</string>
+    <string name="name">Name</string>
+    <string name="coordinates">Coordinates</string>
+    <string name="visited">Visited</string>
+    <string name="not_visited">Not visited</string>
+    <string name="want_to_visit">Want to visit</string>
+    <string name="my_location">My location</string>
+    <string name="search_cave_menu">Search cave…</string>
+    <string name="map_centre">Map centre</string>
+    <string name="coordinates_menu">Coordinates…</string>
+
+    <!-- Tabs -->
+    <string name="tab_map">Map</string>
+    <string name="tab_caves">Caves</string>
+    <string name="tab_logbook">Logbook</string>
+    <string name="tab_more">More</string>
+
+    <!-- Map -->
+    <string name="search_caves">Search caves</string>
+    <string name="offline_mode">Offline mode</string>
+    <string name="plan_route">Plan route</string>
+    <string name="exit_event_mode">Exit event mode</string>
+    <string name="reset_to_north">Reset to north</string>
+    <string name="scale_to_ruler">Switch to ruler</string>
+    <string name="scale_to_rings">Switch to distance rings</string>
+    <string name="no_position_yet">No position yet</string>
+    <string name="map_layers">Map layers</string>
+    <string name="back_to_2d">Back to 2D</string>
+    <string name="show_in_3d">Show in 3D</string>
+    <string name="button_3d">3D</string>
+    <string name="events">Events</string>
+    <string name="directions">Directions</string>
+    <string name="hide_caves">Hide caves</string>
+    <string name="show_caves">Show caves</string>
+    <string name="centre_on_me">Centre on my location</string>
+    <string name="align_to_heading">Align map to heading</string>
+    <string name="stop_following">Stop following</string>
+    <string name="location_denied">Location permission denied — the locate button needs it.</string>
+    <string name="event">Event</string>
+    <string name="fetching_view">Fetching cave entrances for this view…</string>
+    <string name="fetching_register">Fetching the national register…</string>
+    <string name="mapy_key_removed">Mapy.com key removed.</string>
+    <string name="mapy_key_saved">Mapy.com key saved.</string>
+    <string name="no_fix_for_route">No position fix yet — switch on the locate button first.</string>
+    <string name="set_every_point">Set every point before routing.</string>
+    <string name="route_failed">Could not plan a route.</string>
+    <string name="all_points_visited">Every point is visited — nothing left to plan.</string>
+    <string name="no_fix_for_event">No position fix — switch on locate, or give the event a fixed start.</string>
+    <string name="start">Start</string>
+    <string name="finish">Finish</string>
+
+    <!-- Cave sheet -->
+    <string name="register_offline">offline mode is on.</string>
+    <string name="register_unreachable">Could not reach the register.</string>
+    <string name="event_location">Event location</string>
+    <string name="unmark">Unmark</string>
+    <string name="mark_visited">Mark visited</string>
+    <string name="add_to_route">Add to route</string>
+    <string name="log_visit">Log visit</string>
+    <string name="add_to_event">Add to event</string>
+    <string name="centre_on_map">Centre on map</string>
+    <string name="location">Location</string>
+    <string name="custom_event_point">A custom point in this event, not a catalogue cave.</string>
+    <string name="gallery_caption">national cave register</string>
+    <string name="close_photos">Close photos</string>
+    <string name="entrance_pit">Pit (zsomboly)</string>
+    <string name="entrance_doline">Doline</string>
+    <string name="entrance_sinkhole">Sinkhole</string>
+    <string name="entrance_shaft">Shaft entrance</string>
+    <string name="entrance_cave">Cave entrance</string>
+    <string name="stat_long">long</string>
+    <string name="stat_deep">deep</string>
+    <string name="stat_elevation">above sea level</string>
+    <string name="register_title">National cave register</string>
+    <string name="register_no_ref">No cadastral number (cave:ref) in OSM, so this cave can’t be looked up in the register.</string>
+    <string name="visiting_rules">Visiting rules</string>
+    <string name="open_register_page">Open register page</string>
+    <string name="position_you_entered">Position you entered</string>
+    <string name="osm_details_later">Full OSM details arrive with the next cave fetch.</string>
+    <string name="copy_coordinates">Copy coordinates</string>
+    <string name="website">Website</string>
+    <string name="hide_all_tags">Hide all tags</string>
+    <string name="remove_wish">Remove from want to visit</string>
+    <string name="your_visits">Your visits</string>
+
+    <!-- OpenStreetMap tags -->
+    <string name="tag_alt_name">Also known as</string>
+    <string name="access">Access</string>
+    <string name="protection">Protection</string>
+    <string name="tag_protection_en">Protection (en)</string>
+    <string name="tag_note">Note</string>
+    <string name="tag_note_en">Note (en)</string>
+    <string name="tag_description">Description</string>
+    <string name="tag_fee">Fee</string>
+    <string name="tag_opening_hours">Opening hours</string>
+    <string name="tag_operator">Operator</string>
+    <string name="tag_cave_type">Cave type</string>
+    <string name="tag_sinkhole_type">Sinkhole type</string>
+    <string name="tag_ref_sk">Slovak register no.</string>
+
+    <!-- Cave search and list -->
+    <string name="search_hint">Search caves by name or number</string>
+    <string name="close_search">Close search</string>
+    <string name="search_no_data">No caves on this phone yet — update cave data under More.</string>
+    <string name="list_search_hint">Name, number or settlement</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_on_map">On map</string>
+    <string name="length">Length</string>
+    <string name="depth">Depth</string>
+    <string name="settlement">Settlement</string>
+    <string name="distance_from_centre">Measured from the middle of the map. Switch on locate on the map to use your position.</string>
+    <string name="no_caves_match">No caves match</string>
+    <string name="no_caves_match_hint">Try a shorter name, or clear a filter.</string>
+    <string name="map_only">Map only</string>
+    <string name="sort">Sort</string>
+    <string name="any">Any</string>
+    <string name="any_settlement">Any settlement</string>
+    <string name="sort_length">Longest first</string>
+    <string name="sort_depth">Deepest first</string>
+    <string name="sort_distance">Nearest first</string>
+    <string name="protection_protected">Protected</string>
+    <string name="protection_special">Specially protected</string>
+    <string name="protection_strict">Strictly protected</string>
+    <string name="access_permit">National park permit needed</string>
+    <string name="access_private">On private land</string>
+    <string name="access_locked">Locked</string>
+    <string name="access_strict_area">In strictly protected area</string>
+    <string name="access_collapsed">Collapsed, not visitable</string>
+
+    <!-- Cave page -->
+    <string name="cave_gone">This cave is no longer in the catalogue.</string>
+    <string name="not_in_register">Not in the national register</string>
+    <string name="stat_vertical">vertical extent</string>
+    <string name="stat_entrances">entrances</string>
+    <string name="position_unknown">Position not known</string>
+    <string name="add_position">Add position</string>
+    <string name="change_position">Change the position you entered</string>
+    <string name="cave_position">Cave position</string>
+    <string name="coords_hint">Decimal, or degrees-minutes-seconds</string>
+    <string name="coords_unreadable">Can’t read that as coordinates</string>
+    <string name="use_my_position">Use my position</string>
+    <string name="use_my_position_no_fix">Use my position (no fix yet)</string>
+    <string name="use_map_centre">Use the middle of the map</string>
+    <string name="remove_position">Remove position</string>
+    <string name="not_on_map">Not on the map</string>
+
+    <!-- Download area -->
+    <string name="download_area">Download this area</string>
+    <string name="download_area_hint">The current map view defines the area. Pan and zoom to frame it before downloading.</string>
+    <string name="min_zoom">Min zoom</string>
+    <string name="max_zoom">Max zoom</string>
+    <string name="also_routing_data">Also download offline routing data</string>
+    <string name="size_unknown">size unknown</string>
+    <string name="start_download">Start download</string>
+
+    <!-- Events -->
+    <string name="new_event">New event</string>
+    <string name="active">\u0020Active</string>
+    <string name="all_events">All events</string>
+    <string name="event_name">Event name</string>
+    <string name="start_my_location">My location (when planning)</string>
+    <string name="finish_at_start">Finish back at the start</string>
+    <string name="event_add_points">Add the caves and other controls in this competition.</string>
+    <string name="remove_from_event">Remove from event</string>
+    <string name="enter_event_mode">Enter event mode</string>
+    <string name="reset_visited">Reset visited</string>
+    <string name="delete_event">\u0020Delete event</string>
+    <string name="start_coordinates">Start coordinates</string>
+    <string name="add_location">Add location</string>
+    <string name="name_optional">Name (optional)</string>
+    <string name="offline">Offline</string>
+    <string name="checking">Checking…</string>
+    <string name="offline_nothing">No caves with a cadastral number, so nothing to save from the register.</string>
+    <string name="starting">Starting…</string>
+    <string name="offline_refresh">Refresh offline copy</string>
+    <string name="offline_save">Save register &amp; photos for offline</string>
+
+    <!-- Layers sheet -->
+    <string name="base_map">Base map</string>
+    <string name="needs_key">Needs an API key: tap to enter one (also under More).</string>
+    <string name="overlays">Overlays</string>
+    <string name="overlays_hint">Drawn on top of the base map. Turistautak is the Hungarian waymarked-trail layer.</string>
+    <string name="cave_names">Cave names</string>
+    <string name="distance_scale">Distance scale</string>
+    <string name="rings_hint">Rings are circles of equal distance around your position.</string>
+    <string name="this_area">This area</string>
+    <string name="download_map">Download map for offline use…</string>
+    <string name="refresh_caves_here">Refresh cave entrances here</string>
+    <string name="manage_offline">Manage offline maps</string>
+    <string name="layer_downloadable">Can be downloaded for offline use</string>
+    <string name="layer_online_only">Online only</string>
+    <string name="scale_off">Off</string>
+    <string name="scale_ruler">Ruler</string>
+    <string name="scale_rings">Rings</string>
+
+    <!-- Layers -->
+    <string name="layer_opentopo">OpenTopoMap</string>
+    <string name="layer_opentopo_about">Contours, paths and tracks. The default.</string>
+    <string name="layer_mapy">Mapy.com outdoor</string>
+    <string name="layer_mapy_about">Sharp high-res tiles to z19, trail marks and hillshading built in.</string>
+    <string name="layer_mapy_note">Every tile spends API credits — keep offline areas modest.</string>
+    <string name="layer_esri_topo">Esri World Topo</string>
+    <string name="layer_esri_topo_about">Contours and trails with different cartography. Useful where OSM topo is thin.</string>
+    <string name="layer_esri_note">Esri’s terms don’t permit bulk tile download. Viewing only.</string>
+    <string name="layer_satellite">Satellite (Esri)</string>
+    <string name="layer_satellite_about">Aerial imagery — shows whether an entrance sits in open forest or dense scrub.</string>
+    <string name="layer_osm">OpenStreetMap</string>
+    <string name="layer_osm_about">Clearest labels and place names. No terrain.</string>
+    <string name="layer_osm_note">The OSM Foundation tile policy forbids bulk download. Viewing only.</string>
+    <string name="layer_turistautak">Turistautak (trail marks)</string>
+    <string name="layer_turistautak_about">Hungarian waymarked hiking trails. Overlay — pairs with any base map.</string>
+    <string name="layer_volunteer_note">Small volunteer-run server. Download modest areas only.</string>
+    <string name="layer_turistautak_colour">Turistautak colour</string>
+    <string name="layer_turistautak_colour_about">The same trails rendered in their blaze colours.</string>
+    <string name="layer_elevation">Elevation</string>
+    <string name="layer_elevation_about">Ground heights for the 3D map.</string>
+    <string name="layer_waymarked">Waymarked Trails</string>
+    <string name="layer_waymarked_about">International hiking routes. Overlay.</string>
+    <string name="layer_waymarked_note">Volunteer-run; bulk download not offered.</string>
+
+    <!-- Logbook -->
+    <string name="logbook_options">Logbook options</string>
+    <string name="export_menu">Export to file…</string>
+    <string name="import_menu">Import from file…</string>
+    <string name="import_events_menu">Import from events…</string>
+    <string name="stat_underground">underground</string>
+    <string name="visits_tab">Visits</string>
+    <string name="no_visits">No visits yet</string>
+    <string name="no_visits_hint">Open a cave on the map or in the list and tap Log visit.</string>
+    <string name="no_caves">No caves yet</string>
+    <string name="no_caves_hint">Caves you’ve visited are listed here.</string>
+    <string name="no_wishes">Nothing planned</string>
+    <string name="no_wishes_hint">Tap the star on a cave to put it on this list.</string>
+    <string name="import_events_none">Those visits are already in the logbook</string>
+    <string name="import_events">Import from events</string>
+    <string name="import_events_hint">Adds the caves you ticked off as visits, on the day you ticked them.</string>
+
+    <!-- Mapy.com key -->
+    <string name="mapy_key">Mapy.com API key</string>
+    <string name="api_key">API key</string>
+
+    <!-- More -->
+    <string name="maps">Maps</string>
+    <string name="offline_maps">Offline maps</string>
+    <string name="offline_maps_about">Downloaded areas and routing data</string>
+    <string name="offline_mode_about">Don’t load map tiles or register pages, even with signal</string>
+    <string name="key_set">Set</string>
+    <string name="mapy_key_about">Needed for the Mapy.com outdoor map</string>
+    <string name="cave_data">Cave data</string>
+    <string name="update_cave_data">Update cave data</string>
+    <string name="updating">Updating…</string>
+    <string name="update_cave_data_about">Register list and map positions, about 3 MB</string>
+    <string name="competition">Competition</string>
+    <string name="competition_mode">Competition mode</string>
+    <string name="competition_mode_about">Orienteering events: control points, visited progress and shortest-route planning</string>
+
+    <!-- Directions -->
+    <string name="choose">Choose…</string>
+    <string name="badge_start">S</string>
+    <string name="badge_end">E</string>
+    <string name="expand_planner">Expand planner</string>
+    <string name="collapse_planner">Collapse planner</string>
+    <string name="close_directions">Close directions</string>
+    <string name="add_stop">Add stop</string>
+    <string name="reverse">Reverse</string>
+    <string name="route">Route</string>
+    <string name="routing_online">Waiting for the routing server…</string>
+    <string name="routing_offline">Computing on the phone…</string>
+    <string name="download">Download</string>
+    <string name="computed_offline">computed offline</string>
+    <string name="computed_online">computed online</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+
+    <!-- Routing data -->
+    <string name="routing_data">Routing data</string>
+    <string name="coverage_west">Western Hungary incl. Budapest, Buda Hills, Pilis, Bakony, Mecsek</string>
+    <string name="coverage_east">Eastern Hungary incl. Bükk, Aggtelek, Zemplén</string>
+    <string name="starting_download">Starting download…</string>
+    <string name="delete_routing_data">Delete routing data</string>
+    <string name="cancel_download">Cancel download</string>
+    <string name="download_routing_data">Download routing data</string>
+
+    <!-- Offline maps -->
+    <string name="importing">Importing…</string>
+    <string name="downloaded_areas">Downloaded areas</string>
+    <string name="no_areas">None yet. On the map, frame an area, tap the layers button and choose Download map.</string>
+    <string name="area_routing_ready">Offline routing: ready</string>
+    <string name="delete_area">Delete area</string>
+    <string name="imported_packs">Imported tile packs</string>
+    <string name="import_mbtiles">Import .mbtiles</string>
+    <string name="delete_archive">Delete archive</string>
+
+    <!-- Visits -->
+    <string name="visit_gone">This visit no longer exists.</string>
+    <string name="edit_visit">Edit visit</string>
+    <string name="title">Title</string>
+    <string name="trip_report">Trip report</string>
+    <string name="companions">With</string>
+    <string name="rating">Rating</string>
+    <string name="photo">Photo</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="adding">Adding…</string>
+    <string name="add_photos">Add photos</string>
+    <string name="ok">OK</string>
+    <string name="discard_visit">Discard this visit?</string>
+    <string name="discard_changes">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="time_underground">Time underground</string>
+    <string name="unit_hours">h</string>
+    <string name="unit_minutes">min</string>
+    <string name="delete_visit">Delete visit</string>
+    <string name="delete_visit_confirm">Delete this visit?</string>
+    <string name="delete_visit_text">The report and its photos in the app are deleted. This can’t be undone.</string>
+
+    <!-- Errors and progress -->
+    <string name="route_needs_ends">Need a start and an end.</string>
+    <string name="route_overloaded">The routing server is overloaded. Try again in a while, or download the routing data.</string>
+    <string name="route_none">No walking route found — a point may be off the routable network.</string>
+    <string name="route_offline_empty">Offline router returned no route.</string>
+    <string name="route_empty">Router returned no route.</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="download_failed">Download failed</string>
+    <string name="register_save_failed">Could not save the register list.</string>
+    <string name="photo_unreadable">Could not read the photo.</string>
+    <string name="file_unreadable">Could not open the file.</string>
+    <string name="not_a_logbook">This isn’t a logbook export.</string>
+    <string name="no_downloadable_layer">No selected layer permits offline download.</string>
+    <string name="overpass_query">Querying Overpass for all of Hungary…</string>
+
+    <!-- With values filled in -->
+    <string name="visited_progress">%1$d/%2$d visited</string>
+    <string name="download_progress">%1$s (%2$d/%3$d) — z%4$d, %5$d/%6$d tiles</string>
+    <string name="fetched_view">Found %d cave entrances in view</string>
+    <string name="fetch_failed">Cave fetch failed: %s</string>
+    <string name="register_count">%d caves in the register</string>
+    <string name="register_failed">Register failed: %s</string>
+    <string name="positions_count">%d entrances on the map</string>
+    <string name="positions_failed">Positions failed: %s</string>
+    <string name="area_name">Area %s</string>
+    <string name="loaded_entrances">Loaded %d cave entrances</string>
+    <string name="terrain_failed">The 3D map can’t be shown: %s</string>
+    <string name="terrain_stopped">the view stopped</string>
+    <string name="already_in_this_event">%s is already in this event.</string>
+    <string name="added_to_event">Added %1$s to %2$s</string>
+    <string name="already_in_event">%1$s is already in %2$s</string>
+    <string name="distance_away">%s away</string>
+    <string name="photo_number">Photo %d</string>
+    <string name="entrance_cave_type">Cave entrance (%s)</string>
+    <string name="fetching_ref">Fetching %s from termeszetvedelem.hu…</string>
+    <string name="register_load_failed">Couldn’t load: %s Opening it once with signal saves it for offline.</string>
+    <string name="saved_copy_refreshing">Saved copy from %s — refreshing…</string>
+    <string name="saved_copy_offline">Saved copy from %s (offline — couldn’t refresh)</string>
+    <string name="wikipedia_link">Wikipedia: %s</string>
+    <string name="osm_node">OSM node %s</string>
+    <string name="show_all_tags">All %d OSM tags</string>
+    <string name="search_no_match">No match among the %d entrances on the map. The Caves tab also lists caves without a position.</string>
+    <string name="list_count">%,d in the list</string>
+    <string name="over_metres">Over %d m</string>
+    <string name="over_metres_deep">Over %d m deep</string>
+    <string name="position_unknown_text">The register doesn’t publish coordinates, and nobody has mapped this cave in OpenStreetMap. If you know where it is, you can add it on this phone.</string>
+    <string name="entrances_title">Entrances (%d)</string>
+    <string name="rated">Rated %d of 5</string>
+    <string name="rating_choice">%d of 5</string>
+    <string name="photo_failed">A photo couldn’t be added: %s</string>
+    <string name="hours">%d h</string>
+    <string name="minutes">%d min</string>
+    <string name="cave_with_number">Cave %s</string>
+    <string name="unnamed_entrance">Unnamed entrance (%s)</string>
+    <string name="register_status">The register answered with error %d.</string>
+    <string name="register_no_entry">No register entry for %s.</string>
+    <string name="register_incomplete">The register list looks incomplete (%1$d of %2$s).</string>
+    <string name="clipping_entrances">Clipping %d entrances to the border…</string>
+    <string name="saving_entrances">Saving %d entrances…</string>
+    <string name="offline_register_progress">Register %1$d/%2$d: %3$s</string>
+    <string name="offline_photo_progress">Photos for %1$s %2$d/%3$d</string>
+    <string name="offline_photo_failed">%1$s photo %2$d</string>
+    <string name="route_offline_error">Offline router: %s</string>
+    <string name="overpass_busy">The map data server is busy (%d). Wait a minute and try again.</string>
+    <string name="overpass_status">The map data server answered with error %1$d. %2$s</string>
+    <string name="route_no_connection">No connection, and offline routing data for %s isn’t downloaded (Offline maps → Routing data).</string>
+    <string name="route_status">The routing server answered with error %1$d. %2$s</string>
+    <string name="segment_missing">No routing data exists for %s.</string>
+    <string name="server_status">The server answered with error %d.</string>
+    <string name="download_incomplete">Incomplete download (%1$s of %2$s).</string>
+    <string name="segment_save_failed">Could not save %s.</string>
+    <string name="tiles_failed">%1$s: %2$d tiles failed</string>
+    <string name="download_estimate">≈ %1$d tiles · %2$s</string>
+    <string name="download_includes">Includes: %s</string>
+    <string name="download_skips">Not downloadable, will be blank offline: %s</string>
+    <string name="routing_data_scope">%1$s — %2$s. Covers far more than this area; only needed once.</string>
+    <string name="event_default_name">Event %s</string>
+    <string name="no_events">No events yet. Create one, add the caves and locations in this year’s competition, then enter event mode to see only those on the map.</string>
+    <string name="map_point">Map point %s</string>
+    <string name="points_title">Points · %1$d/%2$d visited</string>
+    <string name="point_name">Point %s</string>
+    <string name="point_cave">Cave · %s</string>
+    <string name="point_location">Location · %s</string>
+    <string name="coords_examples">Decimal (47.5329, 19.0161) or DMS (47°31\'58\"N 19°00\'58\"E)</string>
+    <string name="delete_event_confirm">Delete %s?</string>
+    <string name="delete_event_text">Removes the event and its %d points. Caves in the catalogue are not affected.</string>
+    <string name="selected_cave">Selected: %s</string>
+    <string name="offline_entries">Register entries %1$d/%2$d</string>
+    <string name="offline_photos">photos %1$d/%2$d</string>
+    <string name="offline_no_number">%d without register no.</string>
+    <string name="offline_all_saved">all saved</string>
+    <string name="offline_saved">Saved for offline: %1$d entries, %2$d photos</string>
+    <string name="export_failed">Export failed: %s</string>
+    <string name="import_failed">Import failed: %s</string>
+    <string name="export_file">cave-logbook-%s</string>
+    <string name="last_visit">last %s</string>
+    <string name="mapy_key_text">Needed for the Mapy.com outdoor layer. Get a free key at developer.mapy.com. It is stored on this phone only.</string>
+    <string name="seconds">%d s</string>
+    <string name="routing_downloading">Downloading routing data: %1$s of %2$s</string>
+    <string name="routing_data_failed">Routing data: %s</string>
+    <string name="routing_offer">This route needs an online server, which can be slow. With the routing data for this area the phone works it out in seconds, also without signal.</string>
+    <string name="download_size">Download %s</string>
+    <string name="route_details">%1$s straight line · %2$.1f× detour · %3$s</string>
+    <string name="routing_data_about">Lets directions work with no signal. Comes in fixed 5° tiles — the only size the routing data exists in — so one tile covers a large region.</string>
+    <string name="not_downloaded">Not downloaded · %s</string>
+    <string name="downloading">Downloading %1$s of %2$s</string>
+    <string name="ready_offline">Ready offline · %s</string>
+    <string name="failed">Failed: %s</string>
+    <string name="pack_imported">Imported %1$s (%2$s)</string>
+    <string name="area_routing_needs">Offline routing: needs %s</string>
+    <string name="pack_details">z%1$d–%2$d · %3$d tiles · ~%4$s</string>
+    <string name="clear_tiles_failed">Could not clear tiles: %s</string>
+    <string name="import_mbtiles_about">Side-load an .mbtiles file to work fully offline with no tile server involved. Built with QGIS or tilemaker.</string>
+
+    <!-- Not tied to one screen -->
+    <string name="language">Language</string>
+    <string name="no_connection">no internet connection.</string>
+    <string name="unknown_error">it didn’t work</string>
+    <string name="timed_out">the server didn’t answer in time.</string>
+    <string name="reg_number">Cadastral number</string>
+    <string name="reg_vertical">Vertical extent</string>
+    <string name="reg_elevation">Elevation</string>
+    <string name="reg_plot">Plot number</string>
+    <string name="reg_park">National park directorate</string>
+    <string name="reg_authority">Authority</string>
+    <string name="reg_permits">Research permits</string>
+    <string name="reg_synonyms">Other names</string>
+    <string name="reg_bats">Bat restriction</string>
+    <string name="reg_group_size">Largest group size</string>
+    <string name="reg_groups_daily">Most groups per day</string>
+    <string name="reg_electric_only">Electric lights only</string>
+    <string name="reg_with_researchers">Only with a research group</string>
+    <string name="reg_research_only">Only for research</string>
+    <string name="reg_clean_clothes">Clean clothes only</string>
+
+    <!-- Counted things -->
+    <plurals name="visits">
+        <item quantity="one">%d visit</item>
+        <item quantity="other">%d visits</item>
+    </plurals>
+    <plurals name="caves_visited">
+        <item quantity="one">%d cave visited</item>
+        <item quantity="other">%d caves visited</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="entrances">
+        <item quantity="one">%d entrance</item>
+        <item quantity="other">%d entrances</item>
+    </plurals>
+    <plurals name="visit_word">
+        <item quantity="one">visit</item>
+        <item quantity="other">visits</item>
+    </plurals>
+    <plurals name="cave_word">
+        <item quantity="one">cave</item>
+        <item quantity="other">caves</item>
+    </plurals>
+    <plurals name="added_visits">
+        <item quantity="one">Added %d visit</item>
+        <item quantity="other">Added %d visits</item>
+    </plurals>
+    <plurals name="exported_visits">
+        <item quantity="one">Exported %d visit</item>
+        <item quantity="other">Exported %d visits</item>
+    </plurals>
+    <plurals name="imported_visits">
+        <item quantity="one">Imported %d new or newer visit</item>
+        <item quantity="other">Imported %d new or newer visits</item>
+    </plurals>
+    <plurals name="visiting_order">
+        <item quantity="one">Visiting order for %d point — routing…</item>
+        <item quantity="other">Visiting order for %d points — routing…</item>
+    </plurals>
+    <plurals name="saved_with_failures">
+        <item quantity="one">Saved with %1$d failure: %2$s</item>
+        <item quantity="other">Saved with %1$d failures: %2$s</item>
+    </plurals>
+    <plurals name="event_points">
+        <item quantity="one">%1$d point · %2$d visited</item>
+        <item quantity="other">%1$d points · %2$d visited</item>
+    </plurals>
 </resources>

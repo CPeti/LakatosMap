@@ -58,6 +58,7 @@ import com.pczumbel.navigator.map.ScaleMode
 import com.pczumbel.navigator.map.ringSpacing
 import com.pczumbel.navigator.map.roundDistanceLabel
 import com.pczumbel.navigator.map.roundDistanceWithin
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.DownloadState
 import com.pczumbel.navigator.ui.theme.mapColors
 
@@ -74,7 +75,7 @@ fun SearchPill(onClick: () -> Unit) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                "Search caves",
+                str(R.string.search_caves),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 12.dp),
@@ -88,7 +89,7 @@ fun SearchPill(onClick: () -> Unit) {
 fun OfflineBadge() {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface) {
         Text(
-            "Offline mode",
+            str(R.string.offline_mode),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         )
@@ -122,15 +123,15 @@ fun EventBanner(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text("$visited/$total visited", style = MaterialTheme.typography.labelSmall)
+                Text(str(R.string.visited_progress, visited, total), style = MaterialTheme.typography.labelSmall)
             }
             TextButton(
                 onClick = onPlanRoute,
                 enabled = !routing && visited < total,
                 colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
-            ) { Text("Plan route") }
-            IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, contentDescription = "Search caves") }
-            IconButton(onClick = onExit) { Icon(Icons.Rounded.Close, contentDescription = "Exit event mode") }
+            ) { Text(str(R.string.plan_route)) }
+            IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, contentDescription = str(R.string.search_caves)) }
+            IconButton(onClick = onExit) { Icon(Icons.Rounded.Close, contentDescription = str(R.string.exit_event_mode)) }
         }
     }
 }
@@ -149,7 +150,7 @@ fun CompassButton(orientation: Float, onClick: () -> Unit, modifier: Modifier = 
             // so north on screen is at that same angle.
             Icon(
                 Icons.Rounded.Navigation,
-                contentDescription = "Reset to north",
+                contentDescription = str(R.string.reset_to_north),
                 tint = MaterialTheme.mapColors.north,
                 modifier = Modifier.size(28.dp).rotate(orientation),
             )
@@ -162,14 +163,16 @@ fun DownloadProgressCard(state: DownloadState.Running, onCancel: () -> Unit) {
     MapPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(
-                "${state.layerLabel} (${state.layerIndex}/${state.layerCount}) — " +
-                    "z${state.currentZoom}, ${state.done}/${state.total} tiles",
+                str(
+                    R.string.download_progress, state.layerLabel, state.layerIndex, state.layerCount,
+                    state.currentZoom, state.done, state.total,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
-            OutlinedButton(onClick = onCancel) { Text("Cancel") }
+            OutlinedButton(onClick = onCancel) { Text(str(R.string.cancel)) }
         }
     }
 }
@@ -196,13 +199,13 @@ fun ScaleButton(mode: ScaleMode, metresPerPixel: Double, hasPosition: Boolean, o
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 4.dp,
-        modifier = modifier.semantics { contentDescription = if (rings) "Switch to ruler" else "Switch to distance rings" },
+        modifier = modifier.semantics { contentDescription = if (rings) str(R.string.scale_to_ruler) else str(R.string.scale_to_rings) },
     ) {
         if (rings) {
             Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.TrackChanges, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
-                    if (hasPosition) roundDistanceLabel(metres) else "No position yet",
+                    if (hasPosition) roundDistanceLabel(metres) else str(R.string.no_position_yet),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(start = 8.dp),
                 )
@@ -246,20 +249,20 @@ fun MapSideButtons(
         if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
         // One rail for what the map shows and does; locating is used most, so it stands alone.
         Rail {
-            RailButton(rememberVectorPainter(Icons.Rounded.Layers), "Map layers", active = false, onLayers)
-            RailButton(if (show3d) "Back to 2D" else "Show in 3D", active = show3d, onToggle3d) {
-                Text("3D", style = MaterialTheme.typography.titleMedium)
+            RailButton(rememberVectorPainter(Icons.Rounded.Layers), str(R.string.map_layers), active = false, onLayers)
+            RailButton(if (show3d) str(R.string.back_to_2d) else str(R.string.show_in_3d), active = show3d, onToggle3d) {
+                Text(str(R.string.button_3d), style = MaterialTheme.typography.titleMedium)
             }
             if (showEvents) {
                 RailButton(
-                    rememberVectorPainter(Icons.Rounded.Flag), "Events", active = eventMode, onEvents,
+                    rememberVectorPainter(Icons.Rounded.Flag), str(R.string.events), active = eventMode, onEvents,
                     activeColor = MaterialTheme.mapColors.event, activeTint = Color.White,
                 )
             }
-            RailButton(rememberVectorPainter(Icons.Rounded.Directions), "Directions", active = plannerOpen, onDirections)
+            RailButton(rememberVectorPainter(Icons.Rounded.Directions), str(R.string.directions), active = plannerOpen, onDirections)
             RailButton(
                 painterResource(R.drawable.ic_cave_toggle),
-                if (cavesVisible) "Hide caves" else "Show caves",
+                if (cavesVisible) str(R.string.hide_caves) else str(R.string.show_caves),
                 active = cavesVisible,
                 onToggleCaves,
             )
@@ -274,9 +277,9 @@ fun MapSideButtons(
                     },
                 ),
                 when (locateMode) {
-                    LocateMode.OFF -> "Centre on my location"
-                    LocateMode.FOLLOW -> "Align map to heading"
-                    LocateMode.FOLLOW_ROTATE -> "Stop following"
+                    LocateMode.OFF -> str(R.string.centre_on_me)
+                    LocateMode.FOLLOW -> str(R.string.align_to_heading)
+                    LocateMode.FOLLOW_ROTATE -> str(R.string.stop_following)
                 },
                 active = locateMode != LocateMode.OFF,
                 onLocate,

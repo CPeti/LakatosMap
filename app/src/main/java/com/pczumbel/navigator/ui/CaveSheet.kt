@@ -90,13 +90,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.Strings
 import com.pczumbel.navigator.appContainer
+import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.Cadastre
 import com.pczumbel.navigator.data.CadastreEntry
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.protectionLabel
+import com.pczumbel.navigator.data.registerLabel
+import com.pczumbel.navigator.plural
+import com.pczumbel.navigator.reason
+import com.pczumbel.navigator.str
 import java.text.DateFormat
 import java.util.Date
 import java.net.URLEncoder
@@ -122,7 +129,7 @@ fun rememberRegister(ref: String?): RegisterState {
         val cached = withContext(Dispatchers.IO) { Cadastre.cached(ref) }
         if (offline.value) {
             register = cached?.let { RegisterState.Loaded(it, saved = true, refreshing = false) }
-                ?: RegisterState.Failed("offline mode is on.")
+                ?: RegisterState.Failed(str(R.string.register_offline))
             return@LaunchedEffect
         }
         register = cached?.let { RegisterState.Loaded(it, saved = true, refreshing = true) } ?: RegisterState.Loading
@@ -130,7 +137,7 @@ fun rememberRegister(ref: String?): RegisterState {
             onSuccess = { register = RegisterState.Loaded(it, saved = false, refreshing = false) },
             onFailure = {
                 register = cached?.let { c -> RegisterState.Loaded(c, saved = true, refreshing = false) }
-                    ?: RegisterState.Failed(it.message ?: "Could not reach the register.")
+                    ?: RegisterState.Failed(it.reason(R.string.register_unreachable))
             },
         )
     }
@@ -256,17 +263,17 @@ fun CaveSheet(
                         )
                         Text(
                             listOfNotNull(
-                                if (isCatalogueCave) entranceLabel(tags, cave.entranceType) else "Event location",
-                                if (visited == true || visits.isNotEmpty()) "Visited" else null,
+                                if (isCatalogueCave) entranceLabel(tags, cave.entranceType) else str(R.string.event_location),
+                                if (visited == true || visits.isNotEmpty()) str(R.string.visited) else null,
                                 ref,
-                                distanceMetres?.let { formatDistance(it) + " away" },
+                                distanceMetres?.let { str(R.string.distance_away, formatDistance(it)) },
                             ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (isCatalogueCave) WishButton(wished, onToggleWish)
-                    IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+                    IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = str(R.string.close)) }
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -282,13 +289,13 @@ fun CaveSheet(
                                 OutlinedButton(onClick = onToggleVisited) {
                                     Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Unmark")
+                                    Text(str(R.string.unmark))
                                 }
                             } else {
                                 Button(onClick = onToggleVisited) {
                                     Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Mark visited")
+                                    Text(str(R.string.mark_visited))
                                 }
                             }
                         }
@@ -296,32 +303,32 @@ fun CaveSheet(
                             FilledTonalButton(onClick = onAddToRoute) {
                                 Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Add to route")
+                                Text(str(R.string.add_to_route))
                             }
                         } else {
                             FilledTonalButton(onClick = onDirections) {
                                 Icon(Icons.Rounded.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Directions")
+                                Text(str(R.string.directions))
                             }
                         }
                         if (isCatalogueCave && visited == null) {
                             OutlinedButton(onClick = onLogVisit) {
                                 Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Log visit", maxLines = 1)
+                                Text(str(R.string.log_visit), maxLines = 1)
                             }
                         }
                         if (eventName != null && visited == null) {
                             OutlinedButton(onClick = onAddToEvent) {
                                 Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Add to event", maxLines = 1)
+                                Text(str(R.string.add_to_event), maxLines = 1)
                             }
                         }
                     }
                     IconButton(onClick = onCentre) {
-                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = "Centre on map")
+                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = str(R.string.centre_on_map))
                     }
                 }
 
@@ -347,9 +354,9 @@ fun CaveSheet(
                     RegisterSection(ref, register)
                     OsmSection(cave, tags)
                 } else {
-                    SectionTitle("Location")
-                    KeyValue("Coordinates", "%.6f, %.6f".format(cave.lat, cave.lon))
-                    Muted("A custom point in this event, not a catalogue cave.")
+                    SectionTitle(str(R.string.location))
+                    KeyValue(str(R.string.coordinates), coordinates(cave.lat, cave.lon))
+                    Muted(str(R.string.custom_event_point))
                 }
             }
         }
@@ -358,14 +365,14 @@ fun CaveSheet(
 
 /** Horizontal strip of register photos; tapping one opens a full-screen swipeable viewer. */
 @Composable
-fun Gallery(images: List<Any>, caption: String? = "national cave register") {
+fun Gallery(images: List<Any>, caption: String? = str(R.string.gallery_caption)) {
     var openAt by remember { mutableStateOf<Int?>(null) }
     Spacer(Modifier.height(12.dp))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(images) { i, url ->
             AsyncImage(
                 model = url,
-                contentDescription = "Photo ${i + 1}",
+                contentDescription = str(R.string.photo_number, i + 1),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(width = 168.dp, height = 120.dp)
@@ -376,7 +383,7 @@ fun Gallery(images: List<Any>, caption: String? = "national cave register") {
         }
     }
     Text(
-        listOfNotNull("${images.size} photo${if (images.size == 1) "" else "s"}", caption).joinToString(" · "),
+        listOfNotNull(plural(R.plurals.photos, images.size), caption).joinToString(" · "),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp),
@@ -402,7 +409,7 @@ fun Gallery(images: List<Any>, caption: String? = "national cave register") {
                     onClick = { openAt = null },
                     modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp),
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close photos", tint = Color.White)
+                    Icon(Icons.Rounded.Close, contentDescription = str(R.string.close_photos), tint = Color.White)
                 }
             }
         }
@@ -457,16 +464,16 @@ private fun ZoomableImage(url: Any) {
     }
 }
 
-private fun entranceLabel(tags: Map<String, String>, entranceType: String?): String = when {
+fun entranceLabel(tags: Map<String, String>, entranceType: String?): String = when {
     tags["natural"] == "sinkhole" -> when (tags["sinkhole"]) {
-        "pit" -> "Pit (zsomboly)"
-        "doline" -> "Doline"
-        else -> "Sinkhole"
+        "pit" -> str(R.string.entrance_pit)
+        "doline" -> str(R.string.entrance_doline)
+        else -> str(R.string.entrance_sinkhole)
     }
-    tags["sinkhole"] == "pit" -> "Shaft entrance"
+    tags["sinkhole"] == "pit" -> str(R.string.entrance_shaft)
     else -> when (entranceType) {
-        null, "cave_entrance" -> "Cave entrance"
-        else -> "Cave entrance (${entranceType.replace('_', ' ')})"
+        null, "cave_entrance" -> str(R.string.entrance_cave)
+        else -> str(R.string.entrance_cave_type, entranceType.replace('_', ' '))
     }
 }
 
@@ -481,9 +488,9 @@ private fun KeyFacts(cave: Cave, tags: Map<String, String>, register: RegisterSt
         ?.takeUnless { it.startsWith("0 ") }
     fun metres(text: String) = text.replace("méter", "m")
     val stats = listOfNotNull(
-        (regField("Hossz") ?: (tags["length"] ?: cave.length)?.let { "$it m" })?.let { metres(it) to "long" },
-        (regField("Mélység") ?: (tags["depth"] ?: cave.depth)?.let { "$it m" })?.let { metres(it) to "deep" },
-        (tags["ele"] ?: cave.elevationM?.toInt()?.toString())?.let { "$it m" to "above sea level" },
+        (regField("Hossz") ?: (tags["length"] ?: cave.length)?.let { "$it m" })?.let { metres(it) to str(R.string.stat_long) },
+        (regField("Mélység") ?: (tags["depth"] ?: cave.depth)?.let { "$it m" })?.let { metres(it) to str(R.string.stat_deep) },
+        (tags["ele"] ?: cave.elevationM?.toInt()?.toString())?.let { "$it m" to str(R.string.stat_elevation) },
     )
     StatRow(stats, Modifier.padding(top = 14.dp))
     Tags(listOfNotNull(regField("Védettség")?.let(::protectionLabel)), Modifier.padding(top = 12.dp, bottom = 4.dp))
@@ -492,53 +499,53 @@ private fun KeyFacts(cave: Cave, tags: Map<String, String>, register: RegisterSt
 @Composable
 fun RegisterSection(ref: String?, state: RegisterState) {
     val uri = LocalUriHandler.current
-    SectionTitle("National cave register")
+    SectionTitle(str(R.string.register_title))
     when {
-        ref == null -> Muted("No cadastral number (cave:ref) in OSM, so this cave can't be looked up in the register.")
+        ref == null -> Muted(str(R.string.register_no_ref))
         state is RegisterState.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
-            Muted("Fetching $ref from termeszetvedelem.hu…")
+            Muted(str(R.string.fetching_ref, ref))
         }
-        state is RegisterState.Failed -> Muted("Couldn't load: ${state.message} Opening it once with signal saves it for offline.")
+        state is RegisterState.Failed -> Muted(str(R.string.register_load_failed, state.message))
         state is RegisterState.Loaded -> {
             val e = state.entry
             if (state.saved) {
-                val date = DateFormat.getDateInstance().format(Date(e.fetchedAtEpochMs))
-                Muted(if (state.refreshing) "Saved copy from $date — refreshing…" else "Saved copy from $date (offline — couldn't refresh)")
+                val date = DateFormat.getDateInstance(DateFormat.MEDIUM, Strings.locale).format(Date(e.fetchedAtEpochMs))
+                Muted(str(if (state.refreshing) R.string.saved_copy_refreshing else R.string.saved_copy_offline, date))
             }
-            e.fields.forEach { KeyValue(it.label, it.value) }
+            e.fields.forEach { KeyValue(registerLabel(it.label), it.value) }
             if (e.visiting.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Text("Visiting rules", style = MaterialTheme.typography.labelLarge)
-                e.visiting.forEach { KeyValue(it.label, it.value) }
+                Text(str(R.string.visiting_rules), style = MaterialTheme.typography.labelLarge)
+                e.visiting.forEach { KeyValue(registerLabel(it.label), it.value) }
             }
             e.description?.let {
                 Spacer(Modifier.height(10.dp))
                 Text(it, style = MaterialTheme.typography.bodyMedium)
             }
-            LinkButton("Open register page") { uri.openUri(e.url) }
+            LinkButton(str(R.string.open_register_page)) { uri.openUri(e.url) }
         }
     }
 }
 
 /** Tags worth a friendly label, in the order they're most useful. Everything else goes raw. */
 private val FRIENDLY = linkedMapOf(
-    "alt_name" to "Also known as",
-    "access" to "Access",
-    "protection_title" to "Protection",
-    "protection_title:en" to "Protection (en)",
-    "note:hu" to "Note",
-    "note:en" to "Note (en)",
-    "note" to "Note",
-    "description" to "Description",
-    "description:hu" to "Description",
-    "fee" to "Fee",
-    "opening_hours" to "Opening hours",
-    "operator" to "Operator",
-    "cave" to "Cave type",
-    "sinkhole" to "Sinkhole type",
-    "ref:sk" to "Slovak register no.",
+    "alt_name" to R.string.tag_alt_name,
+    "access" to R.string.access,
+    "protection_title" to R.string.protection,
+    "protection_title:en" to R.string.tag_protection_en,
+    "note:hu" to R.string.tag_note,
+    "note:en" to R.string.tag_note_en,
+    "note" to R.string.tag_note,
+    "description" to R.string.tag_description,
+    "description:hu" to R.string.tag_description,
+    "fee" to R.string.tag_fee,
+    "opening_hours" to R.string.tag_opening_hours,
+    "operator" to R.string.tag_operator,
+    "cave" to R.string.tag_cave_type,
+    "sinkhole" to R.string.tag_sinkhole_type,
+    "ref:sk" to R.string.tag_ref_sk,
 )
 
 @Composable
@@ -547,35 +554,35 @@ fun OsmSection(cave: Cave, tags: Map<String, String>) {
     val clipboard = LocalClipboardManager.current
     var showAll by remember(cave.id) { mutableStateOf(false) }
 
-    SectionTitle(if (cave.isCustomPosition) "Position you entered" else "OpenStreetMap")
+    SectionTitle(if (cave.isCustomPosition) str(R.string.position_you_entered) else str(R.string.layer_osm))
     if (tags.isEmpty() && !cave.isCustomPosition) {
-        Muted("Full OSM details arrive with the next cave fetch.")
+        Muted(str(R.string.osm_details_later))
     }
-    FRIENDLY.forEach { (key, label) -> tags[key]?.let { KeyValue(label, it) } }
+    FRIENDLY.forEach { (key, label) -> tags[key]?.let { KeyValue(str(label), it) } }
 
-    val coords = "%.6f, %.6f".format(cave.lat, cave.lon)
+    val coords = coordinates(cave.lat, cave.lon)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        KeyValue("Coordinates", coords, Modifier.weight(1f))
+        KeyValue(str(R.string.coordinates), coords, Modifier.weight(1f))
         IconButton(onClick = { clipboard.setText(AnnotatedString(coords)) }) {
-            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy coordinates", modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.ContentCopy, contentDescription = str(R.string.copy_coordinates), modifier = Modifier.size(18.dp))
         }
     }
 
     tags["wikipedia"]?.let { wp ->
         val (lang, title) = wp.split(":", limit = 2).let { if (it.size == 2) it[0] to it[1] else "hu" to it[0] }
-        LinkButton("Wikipedia: $title") {
+        LinkButton(str(R.string.wikipedia_link, title)) {
             uri.openUri("https://$lang.wikipedia.org/wiki/" + URLEncoder.encode(title.replace(' ', '_'), "UTF-8"))
         }
     }
     tags["website"]?.takeUnless { it.contains("termeszetvedelem.hu") }?.let { site ->
-        LinkButton("Website") { uri.openUri(site) }
+        LinkButton(str(R.string.website)) { uri.openUri(site) }
     }
-    if (!cave.isCustomPosition) LinkButton("OSM node ${cave.id}") { uri.openUri("https://www.openstreetmap.org/node/${cave.id}") }
+    if (!cave.isCustomPosition) LinkButton(str(R.string.osm_node, cave.id.toString())) { uri.openUri("https://www.openstreetmap.org/node/${cave.id}") }
 
     if (tags.isNotEmpty()) {
         TextButton(onClick = { showAll = !showAll }) {
             Icon(if (showAll) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
-            Text(if (showAll) "Hide all tags" else "All ${tags.size} OSM tags")
+            Text(if (showAll) str(R.string.hide_all_tags) else str(R.string.show_all_tags, tags.size))
         }
         if (showAll) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
@@ -593,7 +600,7 @@ fun WishButton(wished: Boolean, onToggle: () -> Unit) {
     IconButton(onClick = onToggle) {
         Icon(
             if (wished) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-            contentDescription = if (wished) "Remove from want to visit" else "Want to visit",
+            contentDescription = if (wished) str(R.string.remove_wish) else str(R.string.want_to_visit),
             tint = if (wished) MaterialTheme.colorScheme.tertiary else LocalContentColor.current,
         )
     }
@@ -602,7 +609,7 @@ fun WishButton(wished: Boolean, onToggle: () -> Unit) {
 /** The user's own trips to a cave; tapping one opens its report. */
 @Composable
 fun VisitsSection(visits: List<Visit>, onOpen: (Visit) -> Unit) {
-    SectionTitle("Your visits")
+    SectionTitle(str(R.string.your_visits))
     visits.forEach { visit ->
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(visit) }.padding(vertical = 8.dp),

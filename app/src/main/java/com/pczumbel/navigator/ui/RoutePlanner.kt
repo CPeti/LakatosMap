@@ -48,11 +48,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.RoutePlan
 import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.formatDuration
+import com.pczumbel.navigator.str
 import com.pczumbel.navigator.tiles.formatBytes
 import com.pczumbel.navigator.ui.theme.mapColors
 import kotlinx.coroutines.delay
@@ -69,10 +72,10 @@ sealed interface Waypoint {
 
     val label: String
         get() = when (this) {
-            Unset -> "Choose…"
-            MyLocation -> "My location"
+            Unset -> str(R.string.choose)
+            MyLocation -> str(R.string.my_location)
             is CavePoint -> cave.displayName
-            is MapPoint -> "Map point %.4f, %.4f".format(lat, lon)
+            is MapPoint -> str(R.string.map_point, coordinates(lat, lon, 4))
             is NamedPoint -> name
         }
 
@@ -88,8 +91,8 @@ sealed interface Waypoint {
 
 /** "S", "1", "2", … "E" — shared by the planner rows and the map pins so they match. */
 fun waypointBadge(index: Int, count: Int): String = when (index) {
-    0 -> "S"
-    count - 1 -> "E"
+    0 -> str(R.string.badge_start)
+    count - 1 -> str(R.string.badge_end)
     else -> index.toString()
 }
 
@@ -128,7 +131,7 @@ fun RoutePlannerCard(
                     text = if (collapsed) {
                         "${waypoints.first().label} → ${waypoints.last().label}"
                     } else {
-                        "Directions"
+                        str(R.string.directions)
                     },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
@@ -138,11 +141,11 @@ fun RoutePlannerCard(
                 IconButton(onClick = onToggleCollapsed) {
                     Icon(
                         if (collapsed) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = if (collapsed) "Expand planner" else "Collapse planner",
+                        contentDescription = if (collapsed) str(R.string.expand_planner) else str(R.string.collapse_planner),
                     )
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close directions")
+                    Icon(Icons.Rounded.Close, contentDescription = str(R.string.close_directions))
                 }
             }
 
@@ -172,19 +175,19 @@ fun RoutePlannerCard(
                     TextButton(onClick = onAddStop) {
                         Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Add stop")
+                        Text(str(R.string.add_stop))
                     }
                     TextButton(onClick = onReverse) {
                         Icon(Icons.Rounded.SwapVert, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Reverse")
+                        Text(str(R.string.reverse))
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
                         onClick = onRoute,
                         enabled = !routing && waypoints.none { it == Waypoint.Unset },
                         modifier = Modifier.padding(end = 8.dp),
-                    ) { Text("Route") }
+                    ) { Text(str(R.string.route)) }
                 }
             }
 
@@ -216,12 +219,12 @@ private fun RoutingProgress(online: Boolean, onCancel: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
         Text(
-            (if (online) "Waiting for the routing server…" else "Computing on the phone…") +
-                if (seconds > 0) " $seconds s" else "",
+            (if (online) str(R.string.routing_online) else str(R.string.routing_offline)) +
+                if (seconds > 0) " " + str(R.string.seconds, seconds) else "",
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
         )
-        TextButton(onClick = onCancel) { Text("Cancel") }
+        TextButton(onClick = onCancel) { Text(str(R.string.cancel)) }
     }
 }
 
@@ -234,11 +237,13 @@ private fun MissingRoutingData(segments: List<String>, states: Map<String, Routi
         Text(
             when {
                 downloading.isNotEmpty() ->
-                    "Downloading routing data: ${formatBytes(downloading.sumOf { it.bytes })} of " +
-                        formatBytes(downloading.sumOf { it.total })
-                failed != null -> "Routing data: ${failed.message}"
-                else -> "This route needs an online server, which can be slow. With the routing data " +
-                    "for this area the phone works it out in seconds, also without signal."
+                    str(
+                        R.string.routing_downloading,
+                        formatBytes(downloading.sumOf { it.bytes }),
+                        formatBytes(downloading.sumOf { it.total }),
+                    )
+                failed != null -> str(R.string.routing_data_failed, failed.message)
+                else -> str(R.string.routing_offer)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -246,7 +251,7 @@ private fun MissingRoutingData(segments: List<String>, states: Map<String, Routi
         )
         if (downloading.isEmpty()) {
             TextButton(onClick = { segments.forEach(RoutingData::download) }) {
-                Text(segments.singleOrNull()?.let { ROUTING_DATA_SIZES[it] }?.let { "Download $it" } ?: "Download")
+                Text(segments.singleOrNull()?.let { ROUTING_DATA_SIZES[it] }?.let { str(R.string.download_size, it) } ?: str(R.string.download))
             }
         }
     }
@@ -265,11 +270,11 @@ private fun RouteTotals(plan: RoutePlan) {
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "%s straight line · %.1f× detour · %s"
-                .format(
+            text = str(
+                    R.string.route_details,
                     formatDistance(plan.straightLineMetres),
                     plan.detourFactor,
-                    if (plan.offline) "computed offline" else "computed online",
+                    if (plan.offline) str(R.string.computed_offline) else str(R.string.computed_online),
                 ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -320,7 +325,7 @@ private fun WaypointRow(
             )
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text("My location") },
+                    text = { Text(str(R.string.my_location)) },
                     leadingIcon = { Icon(Icons.Rounded.MyLocation, contentDescription = null) },
                     enabled = canUseMyLocation,
                     onClick = {
@@ -330,7 +335,7 @@ private fun WaypointRow(
                 )
                 selectedCave?.let { cave ->
                     DropdownMenuItem(
-                        text = { Text("Selected: ${cave.displayName}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        text = { Text(str(R.string.selected_cave, cave.displayName), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                         onClick = {
                             menuOpen = false
@@ -339,7 +344,7 @@ private fun WaypointRow(
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text("Search cave…") },
+                    text = { Text(str(R.string.search_cave_menu)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     onClick = {
                         menuOpen = false
@@ -347,7 +352,7 @@ private fun WaypointRow(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Map centre") },
+                    text = { Text(str(R.string.map_centre)) },
                     leadingIcon = { Icon(Icons.Rounded.CenterFocusStrong, contentDescription = null) },
                     onClick = {
                         menuOpen = false
@@ -358,13 +363,13 @@ private fun WaypointRow(
         }
 
         IconButton(onClick = onUp, enabled = canMoveUp, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Move up")
+            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = str(R.string.move_up))
         }
         IconButton(onClick = onDown, enabled = canMoveDown, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Move down")
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = str(R.string.move_down))
         }
         IconButton(onClick = onRemove, enabled = canRemove, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = "Remove")
+            Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = str(R.string.remove))
         }
     }
 }

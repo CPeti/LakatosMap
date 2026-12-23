@@ -12,6 +12,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -165,7 +167,7 @@ class LogbookRepository(private val context: Context) {
             val extension = context.contentResolver.getType(uri)
                 ?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) } ?: "jpg"
             val name = "${UUID.randomUUID()}.$extension"
-            val input = context.contentResolver.openInputStream(uri) ?: error("Could not read the photo.")
+            val input = context.contentResolver.openInputStream(uri) ?: error(str(R.string.photo_unreadable))
             try {
                 input.use { from -> photo(name).outputStream().use { from.copyTo(it) } }
             } catch (e: Exception) {
@@ -186,7 +188,7 @@ class LogbookRepository(private val context: Context) {
         runCatching {
             val contents = LogbookContents(visits = visits.first(), wishes = wishes.first(), positions = positions.first())
             // "wt": truncate, or overwriting a longer file would leave its tail behind.
-            val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("Could not open the file.")
+            val out = context.contentResolver.openOutputStream(uri, "wt") ?: error(str(R.string.file_unreadable))
             out.use { LogbookArchive.write(it, contents, photoDir) }
             contents.visits.size
         }
@@ -198,7 +200,7 @@ class LogbookRepository(private val context: Context) {
      */
     suspend fun import(uri: Uri): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val input = context.contentResolver.openInputStream(uri) ?: error("Could not open the file.")
+            val input = context.contentResolver.openInputStream(uri) ?: error(str(R.string.file_unreadable))
             val contents = input.use { LogbookArchive.read(it, photoDir) }
             val mine = visits.first().associateBy { it.id }
             val fresh = contents.visits.filter { v -> mine[v.id]?.let { it.updatedAtEpochMs < v.updatedAtEpochMs } ?: true }

@@ -1,5 +1,6 @@
 package com.pczumbel.navigator.tiles
 
+import com.pczumbel.navigator.Strings
 import kotlinx.serialization.Serializable
 import org.osmdroid.util.BoundingBox
 
@@ -33,8 +34,8 @@ data class TilePack(
 data class TilePackStore(val packs: List<TilePack> = emptyList())
 
 fun formatBytes(bytes: Long): String = when {
-    bytes >= 1024L * 1024 * 1024 -> "%.1f GB".format(bytes / 1024.0 / 1024 / 1024)
-    bytes >= 1024L * 1024 -> "%.0f MB".format(bytes / 1024.0 / 1024)
-    bytes >= 1024L -> "%.0f kB".format(bytes / 1024.0)
+    bytes >= 1024L * 1024 * 1024 -> "%.1f GB".format(Strings.locale, bytes / 1024.0 / 1024 / 1024)
+    bytes >= 1024L * 1024 -> "%.0f MB".format(Strings.locale, bytes / 1024.0 / 1024)
+    bytes >= 1024L -> "%.0f kB".format(Strings.locale, bytes / 1024.0)
     else -> "$bytes B"
 }

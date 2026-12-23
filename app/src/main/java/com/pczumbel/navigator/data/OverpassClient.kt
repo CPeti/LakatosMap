@@ -1,5 +1,8 @@
 package com.pczumbel.navigator.data
 
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.str
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -50,6 +53,7 @@ object OverpassClient {
      */
     private fun query(box: BoundingBox): String {
         val bbox = "%.6f,%.6f,%.6f,%.6f".format(
+            Locale.ROOT, // Decimal points, whatever the phone writes.
             box.latSouth, box.lonWest, box.latNorth, box.lonEast,
         )
         return """
@@ -99,8 +103,8 @@ object OverpassClient {
                     val detail = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
                     error(
                         when (code) {
-                            429, 504 -> "Overpass is rate-limiting us ($code). Wait a minute and retry."
-                            else -> "Overpass returned $code. ${detail.take(200)}"
+                            429, 504 -> str(R.string.overpass_busy, code)
+                            else -> str(R.string.overpass_status, code, detail.take(200))
                         },
                     )
                 }

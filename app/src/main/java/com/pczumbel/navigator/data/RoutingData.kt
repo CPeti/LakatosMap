@@ -1,6 +1,10 @@
 package com.pczumbel.navigator.data
 
 import android.content.Context
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.reason
+import com.pczumbel.navigator.str
+import com.pczumbel.navigator.tiles.formatBytes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -121,8 +125,8 @@ object RoutingData {
                 }
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                     error(
-                        if (connection.responseCode == 404) "No routing data exists for $segment."
-                        else "Server returned ${connection.responseCode}.",
+                        if (connection.responseCode == 404) str(R.string.segment_missing, segment)
+                        else str(R.string.server_status, connection.responseCode),
                     )
                 }
                 val total = connection.contentLengthLong
@@ -144,13 +148,13 @@ object RoutingData {
                         }
                     }
                 }
-                if (!isActive) error("Cancelled")
-                if (total > 0 && done != total) error("Incomplete download ($done of $total bytes).")
+                if (!isActive) error(str(R.string.cancelled))
+                if (total > 0 && done != total) error(str(R.string.download_incomplete, formatBytes(done), formatBytes(total)))
                 // Rename only once complete, so the engine never sees a truncated segment.
-                if (!part.renameTo(target)) error("Could not save $segment.")
+                if (!part.renameTo(target)) error(str(R.string.segment_save_failed, segment))
             }.onFailure { e ->
                 part.delete()
-                _states.update { it + (segment to State.Failed(e.message ?: "Download failed")) }
+                _states.update { it + (segment to State.Failed(e.reason(R.string.download_failed))) }
             }.onSuccess {
                 _states.update { it - segment }
             }

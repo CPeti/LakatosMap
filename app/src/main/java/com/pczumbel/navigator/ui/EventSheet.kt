@@ -54,15 +54,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.coordinates
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.EventOffline
 import com.pczumbel.navigator.data.EventPoint
 import com.pczumbel.navigator.data.EventRepository
 import com.pczumbel.navigator.data.parseCoordinates
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.pczumbel.navigator.plural
+import com.pczumbel.navigator.str
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 import org.osmdroid.util.GeoPoint
 
@@ -111,23 +113,22 @@ private fun EventList(repo: EventRepository, activeId: Long?, onEdit: (Long?) ->
 
     Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Events", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(str(R.string.events), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             Button(onClick = {
                 scope.launch {
-                    val name = "Event " + SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+                    val name = str(R.string.event_default_name, LocalDate.now().toString())
                     onEdit(repo.create(name))
                 }
             }) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
-                Text("New event")
+                Text(str(R.string.new_event))
             }
         }
         Spacer(Modifier.height(12.dp))
         if (events.isEmpty()) {
             Text(
-                "No events yet. Create one, add the caves and locations in this year's competition, " +
-                    "then enter event mode to see only those on the map.",
+                str(R.string.no_events),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -139,7 +140,7 @@ private fun EventList(repo: EventRepository, activeId: Long?, onEdit: (Long?) ->
                         Column(Modifier.weight(1f)) {
                             Text(e.name, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "${e.total} points · ${e.visited} visited",
+                                plural(R.plurals.event_points, e.total, e.visited),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -147,10 +148,10 @@ private fun EventList(repo: EventRepository, activeId: Long?, onEdit: (Long?) ->
                         if (e.id == activeId) {
                             Icon(
                                 Icons.Rounded.Flag,
-                                contentDescription = "Active",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Text(" Active", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(str(R.string.active), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -195,7 +196,7 @@ private fun EventEditor(
     }
 
     fun addCave(cave: Cave) = scope.launch {
-        if (!repo.addCave(eventId, cave)) onMessage("${cave.displayName} is already in this event.")
+        if (!repo.addCave(eventId, cave)) onMessage(str(R.string.already_in_this_event, cave.displayName))
     }
 
     LazyColumn(
@@ -205,12 +206,12 @@ private fun EventEditor(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "All events")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = str(R.string.all_events))
                 }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Event name") },
+                    label = { Text(str(R.string.event_name)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -219,12 +220,12 @@ private fun EventEditor(
         }
 
         item {
-            GroupLabel("Start")
+            GroupLabel(str(R.string.start))
             LocationChooser(
                 label = if (current.startKind == EventEntity.START_MY_LOCATION) {
-                    "My location (when planning)"
+                    str(R.string.start_my_location)
                 } else {
-                    current.startLabel ?: "%.5f, %.5f".format(current.startLat, current.startLon)
+                    current.startLabel ?: coordinates(current.startLat ?: 0.0, current.startLon ?: 0.0, 5)
                 },
                 selectedCave = selectedCave,
                 includeMyLocation = true,
@@ -235,11 +236,11 @@ private fun EventEditor(
                 },
                 onSelectedCave = { setStart(it.lat, it.lon, it.displayName) },
                 onSearch = { onSearchCave(EventPickTarget.START) },
-                onMapCentre = { mapCentre().let { setStart(it.latitude, it.longitude, "Map point %.4f, %.4f".format(it.latitude, it.longitude)) } },
+                onMapCentre = { mapCentre().let { setStart(it.latitude, it.longitude, str(R.string.map_point, coordinates(it.latitude, it.longitude, 4))) } },
                 onCoordinates = { coordinateDialog = EventPickTarget.START },
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Finish back at the start", modifier = Modifier.weight(1f))
+                Text(str(R.string.finish_at_start), modifier = Modifier.weight(1f))
                 Switch(
                     checked = current.finishAtStart,
                     onCheckedChange = { v -> scope.launch { repo.update(current.copy(finishAtStart = v)) } },
@@ -251,7 +252,7 @@ private fun EventEditor(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Points · ${points.count { it.visited }}/${points.size} visited",
+                    str(R.string.points_title, points.count { it.visited }, points.size),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
@@ -263,7 +264,7 @@ private fun EventEditor(
                     onMapCentre = {
                         val c = mapCentre()
                         scope.launch {
-                            repo.addLocation(eventId, "Point %.4f, %.4f".format(c.latitude, c.longitude), c.latitude, c.longitude)
+                            repo.addLocation(eventId, str(R.string.point_name, coordinates(c.latitude, c.longitude, 4)), c.latitude, c.longitude)
                         }
                     },
                     onCoordinates = { coordinateDialog = EventPickTarget.POINT },
@@ -271,7 +272,7 @@ private fun EventEditor(
             }
             if (points.isEmpty()) {
                 Text(
-                    "Add the caves and other controls in this competition.",
+                    str(R.string.event_add_points),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -292,13 +293,13 @@ private fun EventEditor(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        (if (p.caveId != null) "Cave · " else "Location · ") + "%.5f, %.5f".format(p.lat, p.lon),
+                        str(if (p.caveId != null) R.string.point_cave else R.string.point_location, coordinates(p.lat, p.lon, 5)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = { scope.launch { repo.remove(p) } }) {
-                    Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = "Remove from event")
+                    Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = str(R.string.remove_from_event))
                 }
             }
         }
@@ -314,17 +315,17 @@ private fun EventEditor(
             ) {
                 Icon(Icons.Rounded.Flag, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text(if (isActive) "Exit event mode" else "Enter event mode")
+                Text(if (isActive) str(R.string.exit_event_mode) else str(R.string.enter_event_mode))
             }
             Row(Modifier.padding(top = 4.dp, bottom = 28.dp)) {
                 TextButton(
                     onClick = { scope.launch { repo.resetVisited(eventId) } },
                     enabled = points.any { it.visited },
-                ) { Text("Reset visited") }
+                ) { Text(str(R.string.reset_visited)) }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { confirmDelete = true }) {
                     Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                    Text(" Delete event", color = MaterialTheme.colorScheme.error)
+                    Text(str(R.string.delete_event), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -332,15 +333,15 @@ private fun EventEditor(
 
     coordinateDialog?.let { target ->
         CoordinateDialog(
-            title = if (target == EventPickTarget.START) "Start coordinates" else "Add location",
+            title = if (target == EventPickTarget.START) str(R.string.start_coordinates) else str(R.string.add_location),
             askName = target == EventPickTarget.POINT,
             onDismiss = { coordinateDialog = null },
             onConfirm = { label, lat, lon ->
                 coordinateDialog = null
                 if (target == EventPickTarget.START) {
-                    setStart(lat, lon, label.ifBlank { "%.5f, %.5f".format(lat, lon) })
+                    setStart(lat, lon, label.ifBlank { coordinates(lat, lon, 5) })
                 } else {
-                    scope.launch { repo.addLocation(eventId, label.ifBlank { "Point %.4f, %.4f".format(lat, lon) }, lat, lon) }
+                    scope.launch { repo.addLocation(eventId, label.ifBlank { str(R.string.point_name, coordinates(lat, lon, 4)) }, lat, lon) }
                 }
             },
         )
@@ -349,8 +350,8 @@ private fun EventEditor(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete ${current.name}?") },
-            text = { Text("Removes the event and its ${points.size} points. Caves in the catalogue are not affected.") },
+            title = { Text(str(R.string.delete_event_confirm, current.name)) },
+            text = { Text(str(R.string.delete_event_text, points.size)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -359,9 +360,9 @@ private fun EventEditor(
                         repo.delete(eventId)
                         onBack()
                     }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(str(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(str(R.string.cancel)) } },
         )
     }
 }
@@ -412,7 +413,7 @@ private fun AddPointButton(
         OutlinedButton(onClick = { open = true }) {
             Icon(Icons.Rounded.Add, contentDescription = null)
             Spacer(Modifier.width(4.dp))
-            Text("Add")
+            Text(str(R.string.add))
         }
         LocationMenu(
             expanded = open,
@@ -443,30 +444,30 @@ private fun LocationMenu(
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (includeMyLocation) {
             DropdownMenuItem(
-                text = { Text("My location") },
+                text = { Text(str(R.string.my_location)) },
                 leadingIcon = { Icon(Icons.Rounded.MyLocation, contentDescription = null) },
                 onClick = { onDismiss(); onMyLocation() },
             )
         }
         DropdownMenuItem(
-            text = { Text("Search cave…") },
+            text = { Text(str(R.string.search_cave_menu)) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             onClick = { onDismiss(); onSearch() },
         )
         selectedCave?.let { cave ->
             DropdownMenuItem(
-                text = { Text("Selected: ${cave.displayName}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                text = { Text(str(R.string.selected_cave, cave.displayName), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                 onClick = { onDismiss(); onSelectedCave(cave) },
             )
         }
         DropdownMenuItem(
-            text = { Text("Map centre") },
+            text = { Text(str(R.string.map_centre)) },
             leadingIcon = { Icon(Icons.Rounded.CenterFocusStrong, contentDescription = null) },
             onClick = { onDismiss(); onMapCentre() },
         )
         DropdownMenuItem(
-            text = { Text("Coordinates…") },
+            text = { Text(str(R.string.coordinates_menu)) },
             leadingIcon = { Icon(Icons.Rounded.EditLocationAlt, contentDescription = null) },
             onClick = { onDismiss(); onCoordinates() },
         )
@@ -493,7 +494,7 @@ private fun CoordinateDialog(
                     OutlinedTextField(
                         value = label,
                         onValueChange = { label = it },
-                        label = { Text("Name (optional)") },
+                        label = { Text(str(R.string.name_optional)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -502,7 +503,7 @@ private fun CoordinateDialog(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text("Coordinates") },
+                    label = { Text(str(R.string.coordinates)) },
                     placeholder = { Text("47.5329, 19.0161") },
                     singleLine = true,
                     isError = text.isNotBlank() && parsed == null,
@@ -510,9 +511,9 @@ private fun CoordinateDialog(
                 )
                 Text(
                     when {
-                        text.isBlank() -> "Decimal (47.5329, 19.0161) or DMS (47°31'58\"N 19°00'58\"E)"
-                        parsed == null -> "Can't read that as a coordinate"
-                        else -> "→ %.5f, %.5f".format(parsed.first, parsed.second)
+                        text.isBlank() -> str(R.string.coords_examples)
+                        parsed == null -> str(R.string.coords_unreadable)
+                        else -> "→ " + coordinates(parsed.first, parsed.second, 5)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (text.isNotBlank() && parsed == null) {
@@ -525,10 +526,10 @@ private fun CoordinateDialog(
         },
         confirmButton = {
             TextButton(onClick = { parsed?.let { onConfirm(label.trim(), it.first, it.second) } }, enabled = parsed != null) {
-                Text("Add")
+                Text(str(R.string.add))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -553,17 +554,17 @@ private fun OfflineSaveSection(
         status = EventOffline.status(context, points, lookupCave)
     }
 
-    GroupLabel("Offline")
+    GroupLabel(str(R.string.offline))
     val st = status
     Text(
         when {
-            st == null -> "Checking…"
-            st.withRef == 0 -> "No caves with a cadastral number, so nothing to save from the register."
+            st == null -> str(R.string.checking)
+            st.withRef == 0 -> str(R.string.offline_nothing)
             else -> buildString {
-                append("Register entries ${st.entriesSaved}/${st.withRef}")
-                if (st.entriesSaved > 0) append(" · photos ${st.photosSaved}/${st.photosKnown}")
-                if (st.noRef > 0) append(" · ${st.noRef} without register no.")
-                if (st.complete) append(" — all saved")
+                append(str(R.string.offline_entries, st.entriesSaved, st.withRef))
+                if (st.entriesSaved > 0) append(" · " + str(R.string.offline_photos, st.photosSaved, st.photosKnown))
+                if (st.noRef > 0) append(" · " + str(R.string.offline_no_number, st.noRef))
+                if (st.complete) append(" · " + str(R.string.offline_all_saved))
             }
         },
         style = MaterialTheme.typography.bodySmall,
@@ -575,7 +576,7 @@ private fun OfflineSaveSection(
     }
     OutlinedButton(
         onClick = {
-            progress = "Starting…"
+            progress = str(R.string.starting)
             scope.launch {
                 val report = EventOffline.save(context, points, lookupCave) { progress = it }
                 progress = null
@@ -583,9 +584,9 @@ private fun OfflineSaveSection(
                 refreshTick++
                 onMessage(
                     if (report.failures.isEmpty()) {
-                        "Saved for offline: ${report.status.entriesSaved} entries, ${report.status.photosSaved} photos"
+                        str(R.string.offline_saved, report.status.entriesSaved, report.status.photosSaved)
                     } else {
-                        "Saved with ${report.failures.size} failure(s): ${report.failures.take(3).joinToString("; ")}"
+                        plural(R.plurals.saved_with_failures, report.failures.size, report.failures.take(3).joinToString("; "))
                     },
                 )
             }
@@ -595,6 +596,6 @@ private fun OfflineSaveSection(
     ) {
         Icon(Icons.Rounded.DownloadForOffline, contentDescription = null)
         Spacer(Modifier.width(6.dp))
-        Text(if (st?.complete == true) "Refresh offline copy" else "Save register & photos for offline")
+        Text(if (st?.complete == true) str(R.string.offline_refresh) else str(R.string.offline_save))
     }
 }

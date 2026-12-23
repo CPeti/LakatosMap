@@ -1,20 +1,26 @@
 package com.pczumbel.navigator.ui
 
+import android.app.Activity
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
@@ -27,13 +33,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pczumbel.navigator.Language
+import com.pczumbel.navigator.R
+import com.pczumbel.navigator.Strings
 import com.pczumbel.navigator.data.AppSettings
 import com.pczumbel.navigator.map.MapyKey
+import com.pczumbel.navigator.str
 
 /** Settings and one-off actions: everything not needed while looking at the map. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,32 +53,33 @@ import com.pczumbel.navigator.map.MapyKey
 fun MoreScreen(vm: MapViewModel, onOpenPacks: () -> Unit) {
     var showKeyDialog by remember { mutableStateOf(false) }
 
-    TabScaffold(header = { ScreenHeader("More") }) { padding ->
+    TabScaffold(header = { ScreenHeader(str(R.string.tab_more)) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            SettingsGroup("Maps") {
-                ActionRow(Icons.Rounded.SdStorage, "Offline maps", "Downloaded areas and routing data", onOpenPacks)
+            LanguageGroup()
+            SettingsGroup(str(R.string.maps)) {
+                ActionRow(Icons.Rounded.SdStorage, str(R.string.offline_maps), str(R.string.offline_maps_about), onOpenPacks)
                 ToggleRow(
-                    Icons.Rounded.CloudOff, "Offline mode", "Don't load map tiles or register pages, even with signal",
+                    Icons.Rounded.CloudOff, str(R.string.offline_mode), str(R.string.offline_mode_about),
                     vm.settings.offlineOnly,
                 )
                 ActionRow(
-                    Icons.Rounded.Key, "Mapy.com API key",
-                    if (MapyKey.isSet) "Set" else "Needed for the Mapy.com outdoor map",
+                    Icons.Rounded.Key, str(R.string.mapy_key),
+                    if (MapyKey.isSet) str(R.string.key_set) else str(R.string.mapy_key_about),
                 ) { showKeyDialog = true }
 
             }
-            SettingsGroup("Cave data") {
+            SettingsGroup(str(R.string.cave_data)) {
                 ActionRow(
-                    Icons.Rounded.Sync, "Update cave data",
-                    vm.message ?: if (vm.fetchingCaves) "Updating…" else "Register list and map positions, about 3 MB",
+                    Icons.Rounded.Sync, str(R.string.update_cave_data),
+                    vm.message ?: if (vm.fetchingCaves) str(R.string.updating) else str(R.string.update_cave_data_about),
                 ) { vm.updateCaveData() }
                 if (vm.fetchingCaves) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
 
             }
-            SettingsGroup("Competition") {
+            SettingsGroup(str(R.string.competition)) {
                 ToggleRow(
-                    Icons.Rounded.Flag, "Competition mode",
-                    "Orienteering events: control points, visited progress and shortest-route planning",
+                    Icons.Rounded.Flag, str(R.string.competition_mode),
+                    str(R.string.competition_mode_about),
                     vm.settings.competitionMode,
                 )
             }
@@ -89,6 +102,32 @@ fun MoreScreen(vm: MapViewModel, onOpenPacks: () -> Unit) {
 private fun SettingsGroup(label: String, content: @Composable ColumnScope.() -> Unit) {
     GroupLabel(label, Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
     Panel(Modifier.fillMaxWidth(), content)
+}
+
+@Composable
+private fun LanguageGroup() {
+    val language by Strings.language.collectAsStateWithLifecycle()
+    val activity = LocalContext.current as Activity
+    SettingsGroup(str(R.string.language)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Language.entries.forEach {
+                    FilterChip(
+                        selected = it == language,
+                        onClick = {
+                            if (it != language) {
+                                Strings.choose(activity.applicationContext, it)
+                                activity.recreate()
+                            }
+                        },
+                        label = { Text(it.label) },
+                        shape = CircleShape,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

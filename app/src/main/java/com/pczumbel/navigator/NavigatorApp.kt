@@ -18,6 +18,7 @@ class NavigatorApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        Strings.init(this)
         container = AppContainer(this)
         configureOsmdroid(this)
         RoutingData.init(this)

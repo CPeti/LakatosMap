@@ -49,6 +49,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.pczumbel.navigator.R
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.CatalogueCave
 import com.pczumbel.navigator.data.CaveFilter
@@ -58,6 +59,7 @@ import com.pczumbel.navigator.data.filterCaves
 import com.pczumbel.navigator.data.foldAccents
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.protectionLabel
+import com.pczumbel.navigator.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -157,7 +159,7 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
 
     TabScaffold(
         header = {
-            ScreenHeader("Caves", listing?.let { "%,d in the list".format(it.caves.size) }) {
+            ScreenHeader(str(R.string.tab_caves), listing?.let { str(R.string.list_count, it.caves.size) }) {
                 SortMenu(filter.sort) { vm.update { copy(sort = it) } }
             }
         },
@@ -166,12 +168,12 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
             SearchField(
                 value = vm.query,
                 onValueChange = vm::search,
-                placeholder = "Name, number or settlement",
+                placeholder = str(R.string.list_search_hint),
                 modifier = Modifier.padding(horizontal = 16.dp),
                 trailing = if (vm.query.isEmpty()) null else {
                     {
                         IconButton(onClick = { vm.search("") }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                            Icon(Icons.Rounded.Close, contentDescription = str(R.string.clear_search))
                         }
                     }
                 },
@@ -181,40 +183,40 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (filter.active) TextButton(onClick = vm::clearFilters) { Text("Clear") }
-                ToggleChip("On map", filter.onMap) { vm.update { copy(onMap = !onMap) } }
+                if (filter.active) TextButton(onClick = vm::clearFilters) { Text(str(R.string.clear)) }
+                ToggleChip(str(R.string.filter_on_map), filter.onMap) { vm.update { copy(onMap = !onMap) } }
                 ChoiceChip(
-                    label = "Length", chosen = filter.minLengthM, options = LENGTHS,
-                    text = { "Over $it m" }, onChoose = { vm.update { copy(minLengthM = it) } },
+                    label = str(R.string.length), chosen = filter.minLengthM, options = LENGTHS,
+                    text = { str(R.string.over_metres, it) }, onChoose = { vm.update { copy(minLengthM = it) } },
                 )
                 ChoiceChip(
-                    label = "Depth", chosen = filter.minVerticalM, options = DEPTHS,
-                    text = { "Over $it m deep" }, onChoose = { vm.update { copy(minVerticalM = it) } },
+                    label = str(R.string.depth), chosen = filter.minVerticalM, options = DEPTHS,
+                    text = { str(R.string.over_metres_deep, it) }, onChoose = { vm.update { copy(minVerticalM = it) } },
                 )
                 ChoiceChip(
-                    label = "Visited", chosen = filter.visited, options = listOf(true, false),
-                    text = { if (it) "Visited" else "Not visited" }, onChoose = { vm.update { copy(visited = it) } },
+                    label = str(R.string.visited), chosen = filter.visited, options = listOf(true, false),
+                    text = { if (it) str(R.string.visited) else str(R.string.not_visited) }, onChoose = { vm.update { copy(visited = it) } },
                 )
-                ToggleChip("Want to visit", filter.wished) { vm.update { copy(wished = !wished) } }
+                ToggleChip(str(R.string.want_to_visit), filter.wished) { vm.update { copy(wished = !wished) } }
                 FilterChip(
                     selected = filter.settlement != null,
                     onClick = { showSettlements = true },
-                    label = { Text(filter.settlement ?: "Settlement") },
+                    label = { Text(filter.settlement ?: str(R.string.settlement)) },
                     trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null) },
                     shape = CircleShape,
                 )
                 ChoiceChip(
-                    label = "Protection", chosen = filter.protection, options = PROTECTION,
+                    label = str(R.string.protection), chosen = filter.protection, options = PROTECTION,
                     text = ::protectionLabel, onChoose = { vm.update { copy(protection = it) } },
                 )
                 ChoiceChip(
-                    label = "Access", chosen = filter.access, options = ACCESS,
+                    label = str(R.string.access), chosen = filter.access, options = ACCESS,
                     text = ::accessLabel, onChoose = { vm.update { copy(access = it) } },
                 )
             }
             if (filter.sort == CaveSort.DISTANCE && listing?.origin?.isMyLocation == false) {
                 Text(
-                    "Measured from the middle of the map. Switch on locate on the map to use your position.",
+                    str(R.string.distance_from_centre),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -225,7 +227,7 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
                 shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                shown.caves.isEmpty() -> EmptyState("No caves match", "Try a shorter name, or clear a filter.")
+                shown.caves.isEmpty() -> EmptyState(str(R.string.no_caves_match), str(R.string.no_caves_match_hint))
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(shown.caves, key = { it.key }) { cave ->
                         CaveRow(
@@ -266,8 +268,8 @@ private fun CaveRow(cave: CatalogueCave, visited: Boolean, wished: Boolean, dist
             Text(cave.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
-                    cave.settlement ?: if (cave.inRegister) null else "Map only",
-                    distance?.let { formatDistance(it) + " away" },
+                    cave.settlement ?: if (cave.inRegister) null else str(R.string.map_only),
+                    distance?.let { str(R.string.distance_away, formatDistance(it)) },
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -278,7 +280,7 @@ private fun CaveRow(cave: CatalogueCave, visited: Boolean, wished: Boolean, dist
         if (wished) {
             Icon(
                 Icons.Rounded.Star,
-                contentDescription = "Want to visit",
+                contentDescription = str(R.string.want_to_visit),
                 tint = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.size(20.dp),
             )
@@ -301,7 +303,7 @@ private fun SortMenu(sort: CaveSort, onChoose: (CaveSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {
-            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Sort")
+            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = str(R.string.sort))
             Text(sort.label, modifier = Modifier.padding(start = 6.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -342,7 +344,7 @@ private fun <T : Any> ChoiceChip(
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Any") },
+                text = { Text(str(R.string.any)) },
                 onClick = {
                     open = false
                     onChoose(null)
@@ -376,14 +378,14 @@ private fun SettlementDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Settlement") },
+        title = { Text(str(R.string.settlement)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
-                    placeholder = { Text("Search") },
+                    placeholder = { Text(str(R.string.search)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
@@ -397,7 +399,7 @@ private fun SettlementDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onChoose(null) }) { Text("Any settlement") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onChoose(null) }) { Text(str(R.string.any_settlement)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }

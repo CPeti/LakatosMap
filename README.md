@@ -83,6 +83,18 @@ puck, follow mode, and compass-aligned map rotation (heading shown live in the c
 
 Not yet exercised: MBTiles side-loading (no `.mbtiles` file to hand).
 
+## Languages
+
+English and Hungarian, switched under More. Every text is in `res/values/strings.xml` and
+`res/values-hu/strings.xml`, read with `str()` / `plural()` (`Strings.kt`), which also work outside
+screens. To add a language: translate the file into `values-xx`, and add it to `Language`.
+`TranslationTest` fails if a text or placeholder is missing.
+
+- Format numbers for the screen with `Strings.locale`, and anything a server or file reads with
+  `Locale.ROOT`: Hungarian writes decimal commas.
+- Not translated: what the register and OpenStreetMap say about a cave, and names already saved
+  (visits, events, downloaded areas).
+
 ## Controls
 
 The search bar is at the top of the map. Things toggled while looking at the map are **side
