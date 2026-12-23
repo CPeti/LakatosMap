@@ -495,8 +495,8 @@ fun MapScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // Search results need the room, and the buttons would cover their distances.
-                if (searchTarget == null) MapSideButtons(
+                // Search results need the room, and an open cave's sheet would half cover the buttons.
+                if (searchTarget == null && selectedCave == null) MapSideButtons(
                     busy = vm.fetchingCaves || vm.routing,
                     showEvents = competitionMode,
                     eventMode = eventMode,
