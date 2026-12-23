@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -76,8 +77,18 @@ data class EventSummary(
     val visited: Int,
 )
 
+data class VisitedEventPoint(@Embedded val point: EventPoint, val eventName: String)
+
 @Dao
 interface EventDao {
+    @Query(
+        """
+        SELECT p.*, e.name AS eventName FROM event_points p JOIN events e ON e.id = p.eventId
+        WHERE p.visitedAtEpochMs IS NOT NULL AND p.caveId IS NOT NULL
+        """,
+    )
+    fun observeVisitedCaves(): Flow<List<VisitedEventPoint>>
+
     @Query(
         """
         SELECT e.id, e.name,
@@ -144,6 +155,7 @@ class EventRepository(context: Context) {
         get() = prefs.getLong(KEY_ACTIVE, -1).takeIf { it >= 0 }
         set(value) = prefs.edit().putLong(KEY_ACTIVE, value ?: -1).apply()
 
+    fun visitedCaves() = dao.observeVisitedCaves()
     fun summaries() = dao.observeSummaries()
     fun event(id: Long) = dao.observeEvent(id)
     fun points(eventId: Long) = dao.observePoints(eventId)

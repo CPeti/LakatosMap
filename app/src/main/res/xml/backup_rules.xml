@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google backup stops above 25 MB, and downloaded maps and photos are far past that, so only
+     what can't be downloaded again is listed. Logbook photos are left out for size: exporting
+     the logbook covers those. -->
+<full-backup-content>
+    <include domain="database" path="logbook.db" />
+    <include domain="database" path="logbook.db-wal" />
+    <include domain="database" path="logbook.db-shm" />
+    <include domain="database" path="events.db" />
+    <include domain="database" path="events.db-wal" />
+    <include domain="database" path="events.db-shm" />
+    <include domain="sharedpref" path="." />
+</full-backup-content>

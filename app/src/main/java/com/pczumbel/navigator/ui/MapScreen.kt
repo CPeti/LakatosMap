@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Cave
+import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.CaveHit
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.EventPoint
@@ -99,6 +100,8 @@ private sealed interface SearchTarget {
 fun MapScreen(
     vm: MapViewModel,
     onOpenPacks: () -> Unit,
+    onLogVisit: (Cave) -> Unit,
+    onOpenVisit: (Visit) -> Unit,
 ) {
     val context = LocalContext.current
     val container = context.appContainer
@@ -115,6 +118,11 @@ fun MapScreen(
     var showLayersSheet by remember { mutableStateOf(false) }
     var showMapyKeyDialog by remember { mutableStateOf(false) }
     var heading by remember { mutableFloatStateOf(0f) }
+
+    val visits by vm.visits.collectAsStateWithLifecycle()
+    val wishes by vm.wishes.collectAsStateWithLifecycle()
+    val positions by vm.positions.collectAsStateWithLifecycle()
+    val visitedKeys = remember(visits) { visits.flatMapTo(HashSet()) { it.caveKeys } }
 
     // Non-null while the search bar is open.
     var searchTarget by remember { mutableStateOf<SearchTarget?>(null) }
@@ -146,11 +154,18 @@ fun MapScreen(
     val zoomLevel = camera.zoom.toInt()
 
     var queryBox by remember { mutableStateOf<BoxKey?>(null) }
-    LaunchedEffect(camera, vm.cavesVisible) {
+    LaunchedEffect(mapView) { mapView.applyCamera(camera) }
+    LaunchedEffect(vm.baseLayer) { layerController.setBase(vm.baseLayer) }
+
+    // Below the two effects above, and effects run in order: a map that was just rebuilt (coming
+    // back from another tab) sits at 0°,0° until its camera is restored, and the base layer's
+    // tile scale decides how much ground the view covers.
+    LaunchedEffect(mapView, camera, vm.cavesVisible, vm.baseLayer) {
         if (!vm.cavesVisible) {
             queryBox = null
             return@LaunchedEffect
         }
+        while (!mapView.isLayoutOccurred) delay(16)
         val box = mapView.boundingBox
         val key = BoxKey(
             south = floorTo(box.latSouth, BOX_STEP),
@@ -161,9 +176,14 @@ fun MapScreen(
         if (key != queryBox) queryBox = key
     }
 
-    val caves by remember(queryBox) {
+    val mappedCaves by remember(queryBox) {
         queryBox?.let { caveRepo.observeInBox(it.toBoundingBox()) } ?: flowOf(emptyList())
     }.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    // The user's own positions are few, so they are simply always there with the caves shown.
+    val caves = remember(mappedCaves, positions, vm.cavesVisible) {
+        if (vm.cavesVisible) mappedCaves + positions.map { it.asCave() } else emptyList()
+    }
 
     val headingProvider = remember { HeadingProvider(context) }
     val locationOverlay = remember(mapView) {
@@ -216,12 +236,13 @@ fun MapScreen(
     }
 
     val caveLayer = remember(mapView) { CaveLayer(mapView, iconFactory) }
-    LaunchedEffect(caves, selectedCave?.id, showCaveNames, zoomLevel, eventMode) {
+    LaunchedEffect(caves, visitedKeys, selectedCave?.id, showCaveNames, zoomLevel, eventMode) {
         caveLayer.update(
             // Event mode shows only the event's own points (EventLayer); the catalogue is hidden.
             caves = if (eventMode) emptyList() else caves,
             // Shown even with caves hidden: a cave picked from search should still be on the map.
             selected = if (eventMode) null else selectedCave,
+            visitedKeys = visitedKeys,
             showLabels = showCaveNames,
             zoom = zoomLevel,
             onTap = { vm.select(it) },
@@ -278,25 +299,8 @@ fun MapScreen(
         }
     }
 
-    LaunchedEffect(mapView) { mapView.applyCamera(camera) }
-    LaunchedEffect(vm.baseLayer) { layerController.setBase(vm.baseLayer) }
     LaunchedEffect(vm.overlayLayers) { layerController.setOverlays(vm.overlayLayers) }
     LaunchedEffect(offlineOnly) { layerController.setOfflineOnly(offlineOnly) }
-
-    // Moves asked for by the view model or another tab. Waits for the first layout, because
-    // osmdroid can't fit a box into a view that has no size yet.
-    LaunchedEffect(mapView, vm.pendingMove) {
-        val move = vm.pendingMove ?: return@LaunchedEffect
-        while (mapView.width == 0) delay(16)
-        when (move) {
-            is MapMove.Centre -> {
-                move.minZoom?.let { mapView.controller.setZoom(maxOf(mapView.zoomLevelDouble, it)) }
-                mapView.controller.animateTo(GeoPoint(move.lat, move.lon))
-            }
-            is MapMove.Frame -> mapView.zoomToBoundingBox(move.box, true)
-        }
-        vm.pendingMove = null
-    }
 
     var previousLocateMode by remember { mutableStateOf(vm.locateMode) }
     LaunchedEffect(vm.locateMode, vm.hasLocationPermission) {
@@ -326,6 +330,23 @@ fun MapScreen(
         }
     }
 
+    // Moves asked for by the view model or another tab. Must stay below the locate effect:
+    // leaving follow mode makes osmdroid stop whatever animation is running, and effects run in
+    // this order. Waits for layout because a box can't be fitted into a view with no size yet.
+    LaunchedEffect(mapView, vm.pendingMove) {
+        val move = vm.pendingMove ?: return@LaunchedEffect
+        while (!mapView.isLayoutOccurred) delay(16)
+        when (move) {
+            is MapMove.Centre -> mapView.controller.animateTo(
+                GeoPoint(move.lat, move.lon),
+                maxOf(mapView.zoomLevelDouble, move.minZoom ?: 0.0),
+                null,
+            )
+            is MapMove.Frame -> mapView.zoomToBoundingBox(move.box, true)
+        }
+        vm.pendingMove = null
+    }
+
     // The compass runs whenever the map is on screen and location is allowed, because the
     // marker's heading beam needs it — not only in rotate mode. Stopped when the app goes to the
     // background, so it costs nothing in a pocket.
@@ -350,9 +371,9 @@ fun MapScreen(
 
     // The search corpus is loaded once when search opens rather than observed: the catalog
     // only changes on an explicit fetch, and observing 2,000 rows continuously is wasteful.
-    LaunchedEffect(searchTarget != null, totalCaves) {
-        if (searchTarget != null && searchCorpus.size != totalCaves) {
-            searchCorpus = caveRepo.all()
+    LaunchedEffect(searchTarget != null, totalCaves, positions) {
+        if (searchTarget != null) {
+            searchCorpus = caveRepo.all() + positions.map { it.asCave() }
         }
     }
 
@@ -559,7 +580,12 @@ fun MapScreen(
                 onToggleVisited = {
                     focusedEventPoint?.let { p -> scope.launch { eventRepo.setVisited(p, !p.visited) } }
                 },
-                isCatalogueCave = cave.id >= 0,
+                isCatalogueCave = !cave.isEventLocation,
+                visits = visits.filter { v -> v.caveKeys.any { it in cave.keys } },
+                wished = wishes.any { it.caveKey in cave.keys },
+                onToggleWish = { vm.toggleWish(cave.keys, cave.displayName) },
+                onLogVisit = { onLogVisit(cave) },
+                onOpenVisit = onOpenVisit,
                 halfHeightPx = rootHeightPx * 0.5f,
                 fullHeightPx = rootHeightPx - with(density) { (statusBarInset + 8.dp).toPx() },
                 onDirections = {

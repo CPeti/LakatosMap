@@ -30,6 +30,8 @@ class CaveIconFactory(private val context: Context) {
     private val plain = ContextCompat.getDrawable(context, R.drawable.ic_cave_entrance)!!
     private val highlighted = ContextCompat.getDrawable(context, R.drawable.ic_cave_entrance_selected)!!
 
+    private val visitedPlain = ContextCompat.getDrawable(context, R.drawable.ic_cave_entrance_visited)!!
+
     private val density = context.resources.displayMetrics.density
 
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -168,16 +170,16 @@ class CaveIconFactory(private val context: Context) {
         return result
     }
 
-    fun icon(label: String?, selected: Boolean): CaveIcon {
+    fun icon(label: String?, selected: Boolean, visited: Boolean): CaveIcon {
+        val symbolDrawable = if (selected) highlighted else if (visited) visitedPlain else plain
         if (label.isNullOrBlank()) {
-            val drawable = if (selected) highlighted else plain
-            return CaveIcon(drawable, 0.5f, 0.5f)
+            return CaveIcon(symbolDrawable, 0.5f, 0.5f)
         }
 
-        val key = "${if (selected) "S" else "N"}|$label"
+        val key = "${if (selected) "S" else if (visited) "V" else "N"}|$label"
         cache[key]?.let { return it }
 
-        val symbol = (if (selected) highlighted else plain).toBitmap()
+        val symbol = symbolDrawable.toBitmap()
         val gap = (3f * density)
         val paint = if (selected) selectedTextPaint else textPaint
 

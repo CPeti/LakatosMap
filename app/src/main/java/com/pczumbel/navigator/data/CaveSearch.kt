@@ -12,15 +12,16 @@ import kotlin.math.sqrt
  *
  * Both halves matter for Hungarian cave names. Accents, because nobody types á/ö/ő into a
  * search box with cold hands — NFD decomposition splits those into combining marks that the
- * first regex removes. And punctuation, because the names are relentlessly hyphenated:
+ * first regex drops. And punctuation, because the names are relentlessly hyphenated:
  * "Pál-völgyi-barlang" folds to "palvolgyibarlang", so typing "palvolgy" finds it. Without
- * the second step the hyphen defeats the substring match and the search looks broken.
+ * that the hyphen defeats the substring match and the search looks broken.
  */
-fun foldAccents(text: String): String =
-    Normalizer.normalize(text, Normalizer.Form.NFD)
-        .replace("\\p{Mn}+".toRegex(), "")
-        .replace("[^\\p{L}\\p{Nd}]+".toRegex(), "")
-        .lowercase()
+fun foldAccents(text: String): String {
+    // One pass and no regex: this runs on every name in the catalogue, some 12,000 strings.
+    val plain = if (text.all { it.code < 128 }) text else Normalizer.normalize(text, Normalizer.Form.NFD)
+    // Accents come out of NFD as separate combining marks, which are neither letter nor digit.
+    return buildString(plain.length) { plain.forEach { if (it.isLetterOrDigit()) append(it.lowercaseChar()) } }
+}
 
 data class CaveHit(val cave: Cave, val distanceMetres: Double?)
 

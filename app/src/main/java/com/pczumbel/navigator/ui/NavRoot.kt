@@ -1,13 +1,16 @@
 package com.pczumbel.navigator.ui
 
+import android.net.Uri
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,18 +27,30 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.pczumbel.navigator.appContainer
 
 object Routes {
     const val MAP = "map"
+    const val CAVES = "caves"
+    const val LOGBOOK = "logbook"
     const val MORE = "more"
     const val PACKS = "packs"
+
+    // Keys contain ':', so they are encoded into the route.
+    fun cave(key: String) = "cave/${Uri.encode(key)}"
+    fun visit(id: String) = "visit/$id"
+    fun editVisit(id: String) = "visit/$id/edit"
+    fun logVisit(caveKey: String, osmId: Long? = null) =
+        "log?cave=${Uri.encode(caveKey)}" + (osmId?.let { "&osm=$it" } ?: "")
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab(Routes.MAP, "Map", Icons.Filled.Map),
+    Tab(Routes.CAVES, "Caves", Icons.Filled.Terrain),
+    Tab(Routes.LOGBOOK, "Logbook", Icons.AutoMirrored.Filled.MenuBook),
     Tab(Routes.MORE, "More", Icons.Filled.MoreHoriz),
 )
 
@@ -79,8 +94,48 @@ fun NavRoot() {
             exitTransition = { ExitTransition.None },
         ) {
             composable(Routes.MAP) {
-                MapScreen(vm = mapVm, onOpenPacks = { nav.navigate(Routes.PACKS) })
+                MapScreen(
+                    vm = mapVm,
+                    onOpenPacks = { nav.navigate(Routes.PACKS) },
+                    onLogVisit = { nav.navigate(Routes.logVisit(it.key, it.id)) },
+                    onOpenVisit = { nav.navigate(Routes.visit(it.id)) },
+                )
             }
+            composable(Routes.CAVES) {
+                CavesScreen(mapVm, onOpenCave = { nav.navigate(Routes.cave(it.key)) })
+            }
+            composable("cave/{key}") { entry ->
+                val key = entry.arguments?.getString("key").orEmpty()
+                CaveDetailScreen(
+                    caveKey = key,
+                    mapVm = mapVm,
+                    onBack = { nav.popBackStack() },
+                    onGoToMap = { nav.toTab(Routes.MAP) },
+                    onLogVisit = { nav.navigate(Routes.logVisit(key)) },
+                    onOpenVisit = { nav.navigate(Routes.visit(it.id)) },
+                )
+            }
+            composable(Routes.LOGBOOK) {
+                LogbookScreen(
+                    mapVm,
+                    onOpenVisit = { nav.navigate(Routes.visit(it.id)) },
+                    onOpenCave = { nav.navigate(Routes.cave(it)) },
+                )
+            }
+            composable("visit/{id}") { entry ->
+                val id = entry.arguments?.getString("id").orEmpty()
+                VisitScreen(
+                    id = id,
+                    onBack = { nav.popBackStack() },
+                    onEdit = { nav.navigate(Routes.editVisit(id)) },
+                    onOpenCave = { nav.navigate(Routes.cave(it)) },
+                )
+            }
+            composable("visit/{id}/edit") { VisitEditorScreen(onDone = { nav.popBackStack() }) }
+            composable(
+                "log?cave={cave}&osm={osm}",
+                arguments = listOf(navArgument("osm") { nullable = true }),
+            ) { VisitEditorScreen(onDone = { nav.popBackStack() }) }
             composable(Routes.MORE) {
                 MoreScreen(vm = mapVm, onOpenPacks = { nav.navigate(Routes.PACKS) })
             }

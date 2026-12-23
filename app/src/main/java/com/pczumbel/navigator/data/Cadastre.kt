@@ -200,7 +200,7 @@ object Cadastre {
             .toList()
     }
 
-    private fun decodeEntities(s: String): String {
+    internal fun decodeEntities(s: String): String {
         if ('&' !in s) return s
         return Regex("&(#x?[0-9A-Fa-f]+|[a-zA-Z]+);").replace(s) { m ->
             val e = m.groupValues[1]

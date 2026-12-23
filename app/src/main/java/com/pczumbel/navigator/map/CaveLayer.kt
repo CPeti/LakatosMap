@@ -44,6 +44,7 @@ class CaveLayer(
     fun update(
         caves: List<Cave>,
         selected: Cave?,
+        visitedKeys: Set<String>,
         showLabels: Boolean,
         zoom: Int,
         onTap: (Cave) -> Unit,
@@ -56,18 +57,18 @@ class CaveLayer(
         val others = if (selected == null) caves else caves.filter { it.id != selected.id }
 
         if (zoom >= CLUSTER_BELOW_ZOOM) {
-            others.forEach { replacement.add(caveMarker(it, false, showLabels, onTap)) }
+            others.forEach { replacement.add(caveMarker(it, false, showLabels, visitedKeys, onTap)) }
         } else {
             cluster(others, zoom).forEach { members ->
                 if (members.size == 1) {
-                    replacement.add(caveMarker(members[0], false, showLabels, onTap))
+                    replacement.add(caveMarker(members[0], false, showLabels, visitedKeys, onTap))
                 } else {
                     replacement.add(clusterMarker(members, onClusterTap))
                 }
             }
         }
 
-        selected?.let { replacement.add(caveMarker(it, true, showLabels, onTap)) }
+        selected?.let { replacement.add(caveMarker(it, true, showLabels, visitedKeys, onTap)) }
 
         val overlays = mapView.overlays
         val index = overlays.indexOf(folder)
@@ -90,11 +91,13 @@ class CaveLayer(
         cave: Cave,
         isSelected: Boolean,
         showLabels: Boolean,
+        visitedKeys: Set<String>,
         onTap: (Cave) -> Unit,
     ): Marker {
         val icon = icons.icon(
             label = if (showLabels) cave.displayName else null,
             selected = isSelected,
+            visited = cave.keys.any { it in visitedKeys },
         )
         return Marker(mapView).apply {
             position = GeoPoint(cave.lat, cave.lon)

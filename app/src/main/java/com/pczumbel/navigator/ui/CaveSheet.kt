@@ -1,6 +1,16 @@
 package com.pczumbel.navigator.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.ui.platform.LocalContext
+import com.pczumbel.navigator.appContainer
+import com.pczumbel.navigator.data.Visit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -91,16 +101,42 @@ import com.pczumbel.navigator.data.Cadastre
 import com.pczumbel.navigator.data.CadastreEntry
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.formatDistance
+import com.pczumbel.navigator.data.protectionLabel
 import java.net.URLEncoder
 import java.text.DateFormat
 import java.util.Date
 
-private sealed interface RegisterState {
+sealed interface RegisterState {
     data object None : RegisterState
     data object Loading : RegisterState
     /** [saved]: from the on-phone cache; [refreshing]: a live fetch is still in flight. */
     data class Loaded(val entry: CadastreEntry, val saved: Boolean, val refreshing: Boolean) : RegisterState
     data class Failed(val message: String) : RegisterState
+}
+
+/** The register's page for a cave: the saved copy at once, then a refresh unless offline mode is on. */
+@Composable
+fun rememberRegister(ref: String?): RegisterState {
+    val offline = LocalContext.current.appContainer.settings.offlineOnly
+    var register by remember(ref) { mutableStateOf<RegisterState>(RegisterState.None) }
+    LaunchedEffect(ref) {
+        if (ref == null) return@LaunchedEffect
+        val cached = withContext(Dispatchers.IO) { Cadastre.cached(ref) }
+        if (offline.value) {
+            register = cached?.let { RegisterState.Loaded(it, saved = true, refreshing = false) }
+                ?: RegisterState.Failed("offline mode is on.")
+            return@LaunchedEffect
+        }
+        register = cached?.let { RegisterState.Loaded(it, saved = true, refreshing = true) } ?: RegisterState.Loading
+        Cadastre.fetch(ref).fold(
+            onSuccess = { register = RegisterState.Loaded(it, saved = false, refreshing = false) },
+            onFailure = {
+                register = cached?.let { c -> RegisterState.Loaded(c, saved = true, refreshing = false) }
+                    ?: RegisterState.Failed(it.message ?: "Could not reach the register.")
+            },
+        )
+    }
+    return register
 }
 
 /** Velocity (px/s) above which a release flings to the next stop instead of the nearest one. */
@@ -127,6 +163,12 @@ fun CaveSheet(
     onToggleVisited: () -> Unit = {},
     /** False for an event's custom location: no register lookup, no OSM section. */
     isCatalogueCave: Boolean = true,
+    /** Logged visits to this cave, newest first. */
+    visits: List<Visit>,
+    wished: Boolean,
+    onToggleWish: () -> Unit,
+    onLogVisit: () -> Unit,
+    onOpenVisit: (Visit) -> Unit,
     halfHeightPx: Float,
     fullHeightPx: Float,
     onDirections: () -> Unit,
@@ -141,20 +183,7 @@ fun CaveSheet(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
 
-    var register by remember(cave.id) { mutableStateOf<RegisterState>(RegisterState.None) }
-    LaunchedEffect(cave.id) {
-        if (ref == null) return@LaunchedEffect
-        // Show the saved copy instantly (works offline), then try to refresh it.
-        val cached = Cadastre.cached(ref)
-        register = cached?.let { RegisterState.Loaded(it, saved = true, refreshing = true) } ?: RegisterState.Loading
-        Cadastre.fetch(ref).fold(
-            onSuccess = { register = RegisterState.Loaded(it, saved = false, refreshing = false) },
-            onFailure = {
-                register = cached?.let { c -> RegisterState.Loaded(c, saved = true, refreshing = false) }
-                    ?: RegisterState.Failed(it.message ?: "Could not reach the register.")
-            },
-        )
-    }
+    val register = rememberRegister(ref)
 
     // ---- sizing ------------------------------------------------------------------------
     var headerPx by remember { mutableIntStateOf(0) }
@@ -230,7 +259,7 @@ fun CaveSheet(
                         Text(
                             listOfNotNull(
                                 if (isCatalogueCave) entranceLabel(tags, cave.entranceType) else "Event location",
-                                if (visited == true) "Visited" else null,
+                                if (visited == true || visits.isNotEmpty()) "Visited" else null,
                                 ref,
                                 distanceMetres?.let { formatDistance(it) + " away" },
                             ).joinToString(" · "),
@@ -238,11 +267,17 @@ fun CaveSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (isCatalogueCave) WishButton(wished, onToggleWish)
                     IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close") }
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Scrolls, because in event mode there are more buttons than fit.
+                    Row(
+                        Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                     // In event mode, marking it done is the main action, so it comes first.
                     if (visited != null) {
                         if (visited) {
@@ -272,6 +307,13 @@ fun CaveSheet(
                             Text("Directions")
                         }
                     }
+                    if (isCatalogueCave && visited == null) {
+                        OutlinedButton(onClick = onLogVisit) {
+                            Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Log visit", maxLines = 1)
+                        }
+                    }
                     if (eventName != null && visited == null) {
                         OutlinedButton(onClick = onAddToEvent) {
                             Icon(Icons.Filled.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -279,7 +321,7 @@ fun CaveSheet(
                             Text("Add to event", maxLines = 1)
                         }
                     }
-                    Spacer(Modifier.weight(1f))
+                    }
                     IconButton(onClick = onCentre) {
                         Icon(Icons.Filled.CenterFocusStrong, contentDescription = "Centre on map")
                     }
@@ -299,6 +341,7 @@ fun CaveSheet(
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 24.dp),
             ) {
+                if (visits.isNotEmpty()) VisitsSection(visits, onOpenVisit)
                 (register as? RegisterState.Loaded)?.entry?.images?.takeIf { it.isNotEmpty() }?.let { images ->
                     Gallery(images)
                 }
@@ -317,7 +360,7 @@ fun CaveSheet(
 
 /** Horizontal strip of register photos; tapping one opens a full-screen swipeable viewer. */
 @Composable
-private fun Gallery(images: List<String>) {
+fun Gallery(images: List<Any>, caption: String = "national cave register") {
     var openAt by remember { mutableStateOf<Int?>(null) }
     Spacer(Modifier.height(12.dp))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -335,7 +378,7 @@ private fun Gallery(images: List<String>) {
         }
     }
     Text(
-        "${images.size} photo${if (images.size == 1) "" else "s"} · national cave register",
+        "${images.size} photo${if (images.size == 1) "" else "s"} · $caption",
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp),
@@ -370,7 +413,7 @@ private fun Gallery(images: List<String>) {
 
 /** Pinch to zoom, drag to pan while zoomed; double-tap toggles 2.5×. Swiping pages works at 1×. */
 @Composable
-private fun ZoomableImage(url: String) {
+private fun ZoomableImage(url: Any) {
     var scale by remember(url) { mutableFloatStateOf(1f) }
     var offset by remember(url) { mutableStateOf(Offset.Zero) }
     Box(
@@ -443,7 +486,7 @@ private fun KeyFacts(cave: Cave, tags: Map<String, String>, register: RegisterSt
         (regField("Hossz") ?: (tags["length"] ?: cave.length)?.let { "$it m" })?.let { "Length $it" },
         (regField("Mélység") ?: (tags["depth"] ?: cave.depth)?.let { "$it m" })?.let { "Depth $it" },
         (tags["ele"] ?: cave.elevationM?.toInt()?.toString())?.let { "Elevation $it m" },
-        regField("Védettség"),
+        regField("Védettség")?.let(::protectionLabel),
     ).map { it.replace("méter", "m") }
     if (facts.isEmpty()) return
     Spacer(Modifier.height(4.dp))
@@ -453,7 +496,7 @@ private fun KeyFacts(cave: Cave, tags: Map<String, String>, register: RegisterSt
 }
 
 @Composable
-private fun RegisterSection(ref: String?, state: RegisterState) {
+fun RegisterSection(ref: String?, state: RegisterState) {
     val uri = LocalUriHandler.current
     SectionTitle("National cave register", divider = false)
     when {
@@ -505,13 +548,13 @@ private val FRIENDLY = linkedMapOf(
 )
 
 @Composable
-private fun OsmSection(cave: Cave, tags: Map<String, String>) {
+fun OsmSection(cave: Cave, tags: Map<String, String>) {
     val uri = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     var showAll by remember(cave.id) { mutableStateOf(false) }
 
-    SectionTitle("OpenStreetMap")
-    if (tags.isEmpty()) {
+    SectionTitle(if (cave.isCustomPosition) "Position you entered" else "OpenStreetMap")
+    if (tags.isEmpty() && !cave.isCustomPosition) {
         Muted("Full OSM details arrive with the next cave fetch.")
     }
     FRIENDLY.forEach { (key, label) -> tags[key]?.let { KeyValue(label, it) } }
@@ -533,7 +576,7 @@ private fun OsmSection(cave: Cave, tags: Map<String, String>) {
     tags["website"]?.takeUnless { it.contains("termeszetvedelem.hu") }?.let { site ->
         LinkButton("Website") { uri.openUri(site) }
     }
-    LinkButton("OSM node ${cave.id}") { uri.openUri("https://www.openstreetmap.org/node/${cave.id}") }
+    if (!cave.isCustomPosition) LinkButton("OSM node ${cave.id}") { uri.openUri("https://www.openstreetmap.org/node/${cave.id}") }
 
     if (tags.isNotEmpty()) {
         TextButton(onClick = { showAll = !showAll }) {
@@ -550,8 +593,45 @@ private fun OsmSection(cave: Cave, tags: Map<String, String>) {
     }
 }
 
+/** "Want to visit" star. */
 @Composable
-private fun SectionTitle(text: String, divider: Boolean = true) {
+fun WishButton(wished: Boolean, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle) {
+        Icon(
+            if (wished) Icons.Filled.Star else Icons.Filled.StarBorder,
+            contentDescription = if (wished) "Remove from want to visit" else "Want to visit",
+        )
+    }
+}
+
+/** The user's own trips to a cave; tapping one opens its report. */
+@Composable
+fun VisitsSection(visits: List<Visit>, onOpen: (Visit) -> Unit) {
+    SectionTitle("Your visits", divider = false)
+    visits.forEach { visit ->
+        Row(
+            Modifier.fillMaxWidth().clickable { onOpen(visit) }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(formatDate(visit.date), style = MaterialTheme.typography.bodyMedium)
+                (visit.title.ifBlank { visit.report }).takeIf { it.isNotBlank() }?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, divider: Boolean = true) {
     Spacer(Modifier.height(16.dp))
     if (divider) {
         HorizontalDivider()
@@ -562,11 +642,11 @@ private fun SectionTitle(text: String, divider: Boolean = true) {
 }
 
 @Composable
-private fun Muted(text: String) =
+fun Muted(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
-private fun KeyValue(label: String, value: String, modifier: Modifier = Modifier, monospaceKey: Boolean = false) {
+fun KeyValue(label: String, value: String, modifier: Modifier = Modifier, monospaceKey: Boolean = false) {
     Row(modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(
             label,
@@ -580,7 +660,7 @@ private fun KeyValue(label: String, value: String, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun LinkButton(text: String, onClick: () -> Unit) {
+fun LinkButton(text: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

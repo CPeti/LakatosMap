@@ -12,6 +12,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.pczumbel.navigator.appContainer
+import com.pczumbel.navigator.data.CatalogueCave
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.RoutePlan
@@ -116,6 +117,17 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         pendingMove = MapMove.Centre(cave.lat, cave.lon, minZoom = CLUSTER_BELOW_ZOOM + 1.0)
     }
 
+    /** All entrances in view, with the main one open. */
+    fun showCave(cave: CatalogueCave) {
+        val main = cave.mainEntrance ?: return
+        showCave(main)
+        if (cave.entrances.size > 1) {
+            pendingMove = MapMove.Frame(
+                BoundingBox.fromGeoPointsSafe(cave.entrances.map { GeoPoint(it.lat, it.lon) }).increaseByScale(1.6f),
+            )
+        }
+    }
+
     fun fetchCavesIn(box: BoundingBox) {
         if (fetchingCaves) return
         fetchingCaves = true
@@ -130,17 +142,31 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
-    fun fetchAllHungary() {
+    /** Positions from OSM and the list from the register. Either can fail without the other. */
+    fun updateCaveData() {
         if (fetchingCaves) return
         fetchingCaves = true
         viewModelScope.launch {
-            val result = caveRepo.downloadHungary(System.currentTimeMillis()) { message = it }
+            message = "Fetching the national register…"
+            val listed = container.register.refresh()
+            val mapped = caveRepo.downloadHungary(System.currentTimeMillis()) { message = it }
             fetchingCaves = false
-            message = result.fold(
-                onSuccess = { "$it cave entrances stored for all of Hungary" },
-                onFailure = { "Hungary fetch failed: ${it.message}" },
-            )
+            message = listOf(
+                listed.fold({ "$it caves in the register" }, { "Register failed: ${it.message}" }),
+                mapped.fold({ "$it entrances on the map" }, { "Positions failed: ${it.message}" }),
+            ).joinToString("\n")
         }
+    }
+
+    // ---- logbook ---------------------------------------------------------------------------
+    private val logbook = container.logbook
+    val visits = logbook.visits.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val wishes = logbook.wishes.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val positions = logbook.positions.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun toggleWish(keys: List<String>, name: String) {
+        val wished = wishes.value.any { it.caveKey in keys }
+        viewModelScope.launch { logbook.setWish(keys, name, !wished) }
     }
 
     // ---- layers and downloads --------------------------------------------------------------
@@ -382,12 +408,16 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         viewModelScope.launch { container.tilePacks.load() }
         viewModelScope.launch {
+            container.register.load()
+            container.catalogue // Touching it starts it.
+        }
+        viewModelScope.launch {
             // Fresh install: caves come from the catalogue bundled in the APK, no network needed.
             runCatching { caveRepo.seedFromBundleIfEmpty() }
                 .onSuccess { if (it > 0) message = "Loaded $it cave entrances" }
             // One-time upgrade: caves stored before schema v2 lack cave:ref and their tags. A
             // silent no-op when current; if it fails (no signal) it retries next launch.
-            if (caveRepo.needsTagRefresh()) fetchAllHungary()
+            if (caveRepo.needsTagRefresh()) updateCaveData()
         }
     }
 

@@ -3,6 +3,7 @@ package com.pczumbel.navigator.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,7 +45,7 @@ fun MoreScreen(vm: MapViewModel, onOpenPacks: () -> Unit) {
             SectionHeader("Maps")
             ActionRow(Icons.Filled.SdStorage, "Offline maps", "Downloaded areas and routing data", onOpenPacks)
             ToggleRow(
-                Icons.Filled.CloudOff, "Offline mode", "Use only what's on this phone, even with signal",
+                Icons.Filled.CloudOff, "Offline mode", "Don't load map tiles or register pages, even with signal",
                 vm.settings.offlineOnly,
             )
             ActionRow(
@@ -54,10 +55,10 @@ fun MoreScreen(vm: MapViewModel, onOpenPacks: () -> Unit) {
 
             SectionHeader("Cave data")
             ActionRow(
-                Icons.Filled.Sync, "Update cave positions",
-                if (vm.fetchingCaves) vm.message ?: "Updating…" else "All of Hungary from OpenStreetMap, about 2 MB",
-            ) { vm.fetchAllHungary() }
-            if (vm.fetchingCaves) LinearProgressIndicator(Modifier.padding(horizontal = 16.dp))
+                Icons.Filled.Sync, "Update cave data",
+                vm.message ?: if (vm.fetchingCaves) "Updating…" else "Register list and map positions, about 3 MB",
+            ) { vm.updateCaveData() }
+            if (vm.fetchingCaves) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
 
             SectionHeader("Competition")
             ToggleRow(

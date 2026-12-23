@@ -51,7 +51,22 @@ data class Cave(
 
     /** The register number, whichever tag it ended up in. */
     val registerRef: String?
-        get() = caveRef?.takeIf { it.isNotBlank() } ?: ref?.takeIf { it.isNotBlank() }
+        get() = (caveRef?.takeIf { it.isNotBlank() } ?: ref?.takeIf { it.isNotBlank() })
+            // A few nodes have it as "Kataszteri szám: 4422-55".
+            ?.let { CADASTRAL.find(it)?.value ?: it.trim() }
+
+    /**
+     * What visits are stored under: the cadastral number, which all entrances of one cave share
+     * and which outlives OSM edits, or the node id when there is none.
+     */
+    val key: String get() = registerRef ?: osmKey(id)
+    val keys: List<String> get() = listOf(key, osmKey(id)).distinct()
+
+    /** Placed by the user ([CavePosition]) rather than mapped in OSM. */
+    val isCustomPosition: Boolean get() = id <= CUSTOM_POSITION_BASE
+
+    /** A stand-in for an event's custom location, not a cave at all. */
+    val isEventLocation: Boolean get() = id < 0 && !isCustomPosition
 
     /** What to show when OSM has no name — unnamed entrances are common. */
     val displayName: String
@@ -60,9 +75,21 @@ data class Cave(
             ?: "Unnamed entrance ($id)"
 
     companion object {
+        private val CADASTRAL = Regex("\\d{4}-\\d+")
+        private const val CUSTOM_POSITION_BASE = -1_000_000_000_000L
+
+        /** Stable and unique per cadastral number, and clear of OSM ids and event points. */
+        fun customPositionId(ref: String): Long {
+            val (region, number) = CADASTRAL.find(ref)?.value?.split('-')?.map { it.toLong() }
+                ?: listOf(0L, ref.hashCode().toLong() and 0xffffffffL)
+            return CUSTOM_POSITION_BASE - region * 10_000_000_000L - number
+        }
+
         private val tagJson = Json { ignoreUnknownKeys = true }
         private val TAG_MAP = MapSerializer(String.serializer(), String.serializer())
 
         fun encodeTags(tags: Map<String, String>): String = tagJson.encodeToString(TAG_MAP, tags)
     }
 }
+
+fun osmKey(id: Long): String = "osm:$id"
