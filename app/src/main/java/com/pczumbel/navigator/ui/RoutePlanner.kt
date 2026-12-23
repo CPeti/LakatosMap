@@ -38,7 +38,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,8 +51,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.RoutePlan
+import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.formatDuration
+import com.pczumbel.navigator.tiles.formatBytes
+import kotlinx.coroutines.delay
 import org.osmdroid.util.GeoPoint
 
 /** One row of the planner. Position in the list decides the role: first = start, last = end. */
@@ -99,6 +104,10 @@ fun RoutePlannerCard(
     waypoints: List<Waypoint>,
     plan: RoutePlan?,
     routing: Boolean,
+    error: String?,
+    missingData: List<String>,
+    dataStates: Map<String, RoutingData.State>,
+    onCancelRoute: () -> Unit,
     collapsed: Boolean,
     selectedCave: Cave?,
     canUseMyLocation: Boolean,
@@ -176,21 +185,70 @@ fun RoutePlannerCard(
                         onClick = onRoute,
                         enabled = !routing && waypoints.none { it == Waypoint.Unset },
                         modifier = Modifier.padding(end = 8.dp),
-                    ) {
-                        if (routing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                            )
-                        } else {
-                            Text("Route")
-                        }
-                    }
+                    ) { Text("Route") }
                 }
             }
 
+            if (routing) RoutingProgress(online = missingData.isNotEmpty(), onCancel = onCancelRoute)
+            error?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp, end = 8.dp),
+                )
+            }
             plan?.let { RouteTotals(it) }
+            // Collapsed is for reading the map, unless there is no route to read.
+            if (missingData.isNotEmpty() && (!collapsed || plan == null)) MissingRoutingData(missingData, dataStates)
+        }
+    }
+}
+
+@Composable
+private fun RoutingProgress(online: Boolean, onCancel: () -> Unit) {
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000)
+            seconds++
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        Text(
+            (if (online) "Waiting for the routing server…" else "Computing on the phone…") +
+                if (seconds > 0) " $seconds s" else "",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+        )
+        TextButton(onClick = onCancel) { Text("Cancel") }
+    }
+}
+
+/** The way out of depending on a public server that is often slow: route on the phone. */
+@Composable
+private fun MissingRoutingData(segments: List<String>, states: Map<String, RoutingData.State>) {
+    val downloading = segments.mapNotNull { states[it] as? RoutingData.State.Downloading }
+    val failed = segments.firstNotNullOfOrNull { states[it] as? RoutingData.State.Failed }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            when {
+                downloading.isNotEmpty() ->
+                    "Downloading routing data: ${formatBytes(downloading.sumOf { it.bytes })} of " +
+                        formatBytes(downloading.sumOf { it.total })
+                failed != null -> "Routing data: ${failed.message}"
+                else -> "This route needs an online server, which can be slow. With the routing data " +
+                    "for this area the phone works it out in seconds, also without signal."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        if (downloading.isEmpty()) {
+            TextButton(onClick = { segments.forEach(RoutingData::download) }) {
+                Text(segments.singleOrNull()?.let { ROUTING_DATA_SIZES[it] }?.let { "Download $it" } ?: "Download")
+            }
         }
     }
 }

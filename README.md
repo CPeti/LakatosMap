@@ -139,6 +139,10 @@ the area falls in (ticked by default).
 padded ~5 km, since a path can stray outside it), and only otherwise calls brouter.de. With
 no signal and a tile missing, the error names the tile to download.
 
+brouter.de is a free public server and is sometimes overloaded: it queues requests for 5–20 s and
+kills some (HTTP 400, "killed by thread-priority-watchdog"), which `RouteService` retries twice. The
+planner offers the missing tile, since the phone itself needs about 3 s for a 75 km route.
+
 ## Cave detail sheet
 
 Tapping a cave opens a draggable sheet (ut.no style) drawn over the map and side buttons, with

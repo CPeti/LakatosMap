@@ -24,7 +24,7 @@ import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.tiles.formatBytes
 
 /** Approximate sizes, for the confirmation text before the real Content-Length is known. */
-private val KNOWN_SIZES = mapOf("E15_N45" to "~124 MB", "E20_N45" to "~65 MB")
+internal val ROUTING_DATA_SIZES = mapOf("E15_N45" to "~124 MB", "E20_N45" to "~65 MB")
 
 private val KNOWN_COVERAGE = mapOf(
     "E15_N45" to "Western Hungary incl. Budapest, Buda Hills, Pilis, Bakony, Mecsek",
@@ -57,7 +57,7 @@ fun RoutingDataSection(
                         }
                         Text(
                             text = when (state) {
-                                RoutingData.State.Missing -> "Not downloaded · ${KNOWN_SIZES[segment] ?: "size unknown"}"
+                                RoutingData.State.Missing -> "Not downloaded · ${ROUTING_DATA_SIZES[segment] ?: "size unknown"}"
                                 is RoutingData.State.Downloading ->
                                     if (state.total > 0) {
                                         "Downloading ${formatBytes(state.bytes)} of ${formatBytes(state.total)}"

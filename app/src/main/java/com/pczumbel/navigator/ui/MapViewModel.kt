@@ -29,6 +29,7 @@ import com.pczumbel.navigator.tiles.TilePack
 import com.pczumbel.navigator.tiles.TilePackDownloader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -252,11 +253,23 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var routing by mutableStateOf(false)
         private set
 
+    /** Shown in the planner until the next attempt or edit. */
+    var routeError by mutableStateOf<String?>(null)
+        private set
+    private var routeJob: Job? = null
+
+    fun cancelRouting() {
+        routeJob?.cancel()
+        routing = false
+    }
+
     // Any edit to the waypoints invalidates the drawn route; a stale line that no longer
     // matches the list is worse than none.
     fun editWaypoints(change: (List<Waypoint>) -> List<Waypoint>) {
+        cancelRouting()
         waypoints = change(waypoints)
         route = null
+        routeError = null
     }
 
     fun togglePlanner() {
@@ -269,8 +282,10 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun closePlanner() {
+        cancelRouting()
         plannerOpen = false
         route = null
+        routeError = null
     }
 
     fun openPlannerTo(cave: Cave) {
@@ -296,7 +311,6 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun resolvedWaypoints(): List<GeoPoint?> = waypoints.map { it.resolve(fixPoint()) }
 
     fun computeRoute() {
-        val requested = waypoints
         val points = resolvedWaypoints()
         if (points.any { it == null }) {
             message = if (waypoints.contains(Waypoint.MyLocation) && lastFix == null) {
@@ -306,12 +320,13 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             }
             return
         }
+        cancelRouting()
         routing = true
-        viewModelScope.launch {
+        routeError = null
+        // Editing or closing the planner cancels this, so a result always answers the current list.
+        routeJob = viewModelScope.launch {
             val result = RouteService.route(points.filterNotNull())
             routing = false
-            // Edited or closed while it was being computed: this route answers an old question.
-            if (waypoints != requested || !plannerOpen) return@launch
             result.fold(
                 onSuccess = {
                     route = it
@@ -322,7 +337,7 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 },
                 onFailure = {
                     route = null
-                    message = it.message ?: "Could not plan a route."
+                    routeError = it.message ?: "Could not plan a route."
                 },
             )
         }

@@ -1,6 +1,7 @@
 package com.pczumbel.navigator.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -38,8 +39,20 @@ object RouteService {
     private const val PROFILE = "hiking-beta"
     private const val USER_AGENT = "navigator-orienteering/0.1 (cave route planning)"
 
+    private const val CONNECT_TIMEOUT_MS = 15_000
+
     // Long multi-stop hikes can take BRouter a while to compute.
-    private const val TIMEOUT_MS = 90_000
+    private const val READ_TIMEOUT_MS = 60_000
+
+    // Under load the server queues requests and kills many of them; the next try often works.
+    private const val ATTEMPTS = 3
+    private const val RETRY_DELAY_MS = 2_000L
+
+    private class ServerBusy : Exception(
+        "The routing server is overloaded. Try again in a while, or download the routing data.",
+    )
+
+    internal fun isOverload(code: Int, detail: String) = code == 429 || code >= 500 || "watchdog" in detail
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -61,8 +74,15 @@ object RouteService {
             return OfflineRouter.route(waypoints, straight)
         }
 
-        return online(waypoints, straight).recoverCatching { e ->
+        var result = online(waypoints, straight)
+        for (attempt in 2..ATTEMPTS) {
+            if (result.exceptionOrNull() !is ServerBusy) break
+            delay(RETRY_DELAY_MS)
+            result = online(waypoints, straight)
+        }
+        return result.recoverCatching { e ->
             val missing = OfflineRouter.segmentsNeeded(waypoints).filterNot { RoutingData.isInstalled(it) }
+            if (e is java.net.SocketTimeoutException) throw ServerBusy()
             // The likely case in the field: no signal. Say which routing data would have helped.
             if (e is java.io.IOException && missing.isNotEmpty()) {
                 throw IllegalStateException(
@@ -84,14 +104,15 @@ object RouteService {
 
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
                 setRequestProperty("User-Agent", USER_AGENT)
             }
 
             val code = connection.responseCode
             if (code != HttpURLConnection.HTTP_OK) {
                 val detail = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (isOverload(code, detail)) throw ServerBusy()
                 error(
                     when {
                         detail.contains("not found", ignoreCase = true) ->

@@ -3,7 +3,11 @@ package com.pczumbel.navigator.data
 import btools.router.OsmNodeNamed
 import btools.router.RoutingContext
 import btools.router.RoutingEngine
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -56,7 +60,15 @@ object OfflineRouter {
                     }
                     val engine = RoutingEngine(null, null, RoutingData.segmentDir, nodes, context)
                     engine.quite = true
-                    engine.doRun(60_000)
+                    // The engine blocks and knows nothing of coroutines. Left running, a cancelled
+                    // route would hold the lock and keep the next one waiting.
+                    coroutineScope {
+                        val stopper = launch(start = CoroutineStart.UNDISPATCHED) {
+                            try { awaitCancellation() } finally { engine.terminate() }
+                        }
+                        engine.doRun(60_000)
+                        stopper.cancel()
+                    }
 
                     engine.errorMessage?.let { msg ->
                         error(

@@ -48,6 +48,8 @@ import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.EventPoint
+import com.pczumbel.navigator.data.OfflineRouter
+import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.data.haversineMetres
 import com.pczumbel.navigator.location.HeadingLocationOverlay
 import com.pczumbel.navigator.location.HeadingProvider
@@ -364,6 +366,14 @@ fun MapScreen(
         }
     }
 
+    // Tiles the planned route would need to be computed on the phone.
+    val routingStates by RoutingData.states.collectAsStateWithLifecycle()
+    val missingRouting = remember(vm.waypoints, routingStates, vm.lastFix != null) {
+        val points = vm.resolvedWaypoints().filterNotNull()
+        if (points.size < 2) emptyList()
+        else OfflineRouter.segmentsNeeded(points).filter { routingStates[it] !is RoutingData.State.Installed }
+    }
+
     fun reopenEventEditor(eventId: Long) {
         editingEventId = eventId
         showEventSheet = true
@@ -516,6 +526,10 @@ fun MapScreen(
                         waypoints = vm.waypoints,
                         plan = vm.route,
                         routing = vm.routing,
+                        error = vm.routeError,
+                        missingData = missingRouting,
+                        dataStates = routingStates,
+                        onCancelRoute = { vm.cancelRouting() },
                         collapsed = vm.plannerCollapsed,
                         selectedCave = selectedCave,
                         canUseMyLocation = vm.hasLocationPermission,
