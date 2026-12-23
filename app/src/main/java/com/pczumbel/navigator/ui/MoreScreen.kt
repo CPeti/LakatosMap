@@ -1,0 +1,109 @@
+package com.pczumbel.navigator.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.SdStorage
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pczumbel.navigator.data.AppSettings
+import com.pczumbel.navigator.map.MapyKey
+
+/** Settings and one-off actions: everything not needed while looking at the map. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MoreScreen(vm: MapViewModel, onOpenPacks: () -> Unit) {
+    var showKeyDialog by remember { mutableStateOf(false) }
+
+    Scaffold(topBar = { TopAppBar(title = { Text("More") }) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            SectionHeader("Maps")
+            ActionRow(Icons.Filled.SdStorage, "Offline maps", "Downloaded areas and routing data", onOpenPacks)
+            ToggleRow(
+                Icons.Filled.CloudOff, "Offline mode", "Use only what's on this phone, even with signal",
+                vm.settings.offlineOnly,
+            )
+            ActionRow(
+                Icons.Filled.Key, "Mapy.com API key",
+                if (MapyKey.isSet) "Set" else "Needed for the Mapy.com outdoor map",
+            ) { showKeyDialog = true }
+
+            SectionHeader("Cave data")
+            ActionRow(
+                Icons.Filled.Sync, "Update cave positions",
+                if (vm.fetchingCaves) vm.message ?: "Updating…" else "All of Hungary from OpenStreetMap, about 2 MB",
+            ) { vm.fetchAllHungary() }
+            if (vm.fetchingCaves) LinearProgressIndicator(Modifier.padding(horizontal = 16.dp))
+
+            SectionHeader("Competition")
+            ToggleRow(
+                Icons.Filled.Flag, "Competition mode",
+                "Orienteering events: control points, visited progress and shortest-route planning",
+                vm.settings.competitionMode,
+            )
+        }
+    }
+
+    if (showKeyDialog) {
+        MapyKeyDialog(
+            current = MapyKey.value,
+            onSave = {
+                showKeyDialog = false
+                vm.saveMapyKey(it)
+            },
+            onDismiss = { showKeyDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.titleSmall,
+    color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
+)
+
+@Composable
+private fun ActionRow(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) = ListItem(
+    headlineContent = { Text(title) },
+    supportingContent = { Text(detail) },
+    leadingContent = { Icon(icon, contentDescription = null) },
+    modifier = Modifier.clickable(onClick = onClick),
+)
+
+@Composable
+private fun ToggleRow(icon: ImageVector, title: String, detail: String, toggle: AppSettings.Toggle) {
+    val on by toggle.flow.collectAsStateWithLifecycle()
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(detail) },
+        leadingContent = { Icon(icon, contentDescription = null) },
+        trailingContent = { Switch(checked = on, onCheckedChange = toggle::set) },
+        modifier = Modifier.clickable { toggle.set(!on) },
+    )
+}

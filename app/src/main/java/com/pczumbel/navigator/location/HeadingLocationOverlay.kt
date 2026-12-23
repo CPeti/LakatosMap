@@ -35,6 +35,14 @@ class HeadingLocationOverlay(
     @Volatile
     var heading: Float? = null
 
+    /** Every new fix, on the main thread. */
+    var onFix: (Location) -> Unit = {}
+
+    override fun onLocationChanged(location: Location?, source: IMyLocationProvider?) {
+        super.onLocationChanged(location, source)
+        location?.let(onFix)
+    }
+
     private val density = mapView.context.resources.displayMetrics.density
     private val dotRadius = 8f * density
     private val ringWidth = 3f * density

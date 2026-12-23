@@ -12,9 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
@@ -46,7 +44,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -160,9 +157,8 @@ fun CaveSheet(
     }
 
     // ---- sizing ------------------------------------------------------------------------
-    val navInsetPx = WindowInsets.navigationBars.getBottom(density).toFloat()
     var headerPx by remember { mutableIntStateOf(0) }
-    val peekPx = headerPx + navInsetPx
+    val peekPx = headerPx.toFloat()
     val stops = listOf(peekPx, halfHeightPx.coerceAtLeast(peekPx), fullHeightPx.coerceAtLeast(peekPx))
     var stop by remember(cave.id) { mutableIntStateOf(0) }
     var heightPx by remember(cave.id) { mutableFloatStateOf(0f) }
@@ -187,7 +183,7 @@ fun CaveSheet(
         tonalElevation = 3.dp,
         shadowElevation = 8.dp,
     ) {
-        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize()) {
             // ---- header: the draggable part, and all that shows when collapsed -----------
             Column(
                 Modifier

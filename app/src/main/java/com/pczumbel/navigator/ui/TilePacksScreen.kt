@@ -104,7 +104,7 @@ fun TilePacksScreen(
             if (packs.isEmpty()) {
                 item {
                     Text(
-                        "None yet. On the map, frame an area and tap the download button.",
+                        "None yet. On the map, frame an area, tap the layers button and choose Download map.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

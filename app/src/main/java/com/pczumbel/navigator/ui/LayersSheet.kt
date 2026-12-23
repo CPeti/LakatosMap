@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +34,10 @@ fun LayersSheet(
     selectedOverlays: List<LayerSource>,
     onBaseSelected: (LayerSource) -> Unit,
     onOverlayToggled: (LayerSource, Boolean) -> Unit,
+    showCaveNames: Boolean,
+    onToggleCaveNames: (Boolean) -> Unit,
+    onDownloadArea: () -> Unit,
+    onFetchCaves: () -> Unit,
     onOpenPacks: () -> Unit,
     mapyKeySet: Boolean,
 ) {
@@ -56,7 +62,7 @@ fun LayersSheet(
             }
             if (layer.id == MapLayers.MAPY_OUTDOOR.id && !mapyKeySet) {
                 Text(
-                    "Needs an API key: tap to enter one (also in the ⋮ menu).",
+                    "Needs an API key: tap to enter one (also under More).",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(start = 56.dp),
@@ -86,9 +92,30 @@ fun LayersSheet(
             }
         }
 
-        Spacer(Modifier.height(20.dp))
-        OutlinedButton(onClick = onOpenPacks, modifier = Modifier.fillMaxWidth()) {
-            Text("Offline maps…")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onToggleCaveNames(!showCaveNames) }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Switch(checked = showCaveNames, onCheckedChange = onToggleCaveNames)
+            Text("Cave names", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+        }
+
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider()
+        Spacer(Modifier.height(16.dp))
+        Text("This area", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = onDownloadArea, modifier = Modifier.fillMaxWidth()) {
+            Text("Download map for offline use…")
+        }
+        OutlinedButton(onClick = onFetchCaves, modifier = Modifier.fillMaxWidth()) {
+            Text("Refresh cave entrances here")
+        }
+        TextButton(onClick = onOpenPacks, modifier = Modifier.fillMaxWidth()) {
+            Text("Manage offline maps")
         }
     }
 }

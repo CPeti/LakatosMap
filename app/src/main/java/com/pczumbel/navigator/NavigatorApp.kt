@@ -7,19 +7,22 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import com.pczumbel.navigator.data.Cadastre
-import com.pczumbel.navigator.data.LayerPreferences
 import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.map.MapyKey
 import org.osmdroid.config.Configuration
 import java.io.File
 
 class NavigatorApp : Application(), ImageLoaderFactory {
+    lateinit var container: AppContainer
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        container = AppContainer(this)
         configureOsmdroid(this)
         RoutingData.init(this)
         Cadastre.init(File(filesDir, "cadastre"))
-        MapyKey.value = LayerPreferences(this).mapyApiKey
+        MapyKey.value = container.layerPrefs.mapyApiKey
     }
 
     /**

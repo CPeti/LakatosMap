@@ -70,7 +70,7 @@ fun CaveSearchBar(
                 if (results.isEmpty()) {
                     Text(
                         text = if (totalCaves == 0) {
-                            "No caves downloaded yet — use Fetch cave entrances."
+                            "No caves on this phone yet — update cave data under More."
                         } else {
                             "No match in $totalCaves caves."
                         },
