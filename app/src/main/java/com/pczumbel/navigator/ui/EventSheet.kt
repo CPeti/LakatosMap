@@ -13,31 +13,26 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import com.pczumbel.navigator.data.EventPoint
-import com.pczumbel.navigator.data.EventOffline
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material.icons.filled.DownloadForOffline
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EditLocationAlt
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DownloadForOffline
+import androidx.compose.material.icons.rounded.EditLocationAlt
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -47,24 +42,29 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.EventEntity
+import com.pczumbel.navigator.data.EventOffline
+import com.pczumbel.navigator.data.EventPoint
 import com.pczumbel.navigator.data.EventRepository
 import com.pczumbel.navigator.data.parseCoordinates
-import kotlinx.coroutines.launch
-import org.osmdroid.util.GeoPoint
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
+import org.osmdroid.util.GeoPoint
 
 /** What the search bar is filling in when opened from the event editor. */
 enum class EventPickTarget { START, POINT }
@@ -118,7 +118,7 @@ private fun EventList(repo: EventRepository, activeId: Long?, onEdit: (Long?) ->
                     onEdit(repo.create(name))
                 }
             }) {
-                Icon(Icons.Filled.Add, contentDescription = null)
+                Icon(Icons.Rounded.Add, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
                 Text("New event")
             }
@@ -134,8 +134,8 @@ private fun EventList(repo: EventRepository, activeId: Long?, onEdit: (Long?) ->
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(events, key = { it.id }) { e ->
-                Card(Modifier.fillMaxWidth().clickable { onEdit(e.id) }) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Panel(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable { onEdit(e.id) }) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(e.name, style = MaterialTheme.typography.titleSmall)
                             Text(
@@ -146,7 +146,7 @@ private fun EventList(repo: EventRepository, activeId: Long?, onEdit: (Long?) ->
                         }
                         if (e.id == activeId) {
                             Icon(
-                                Icons.Filled.Flag,
+                                Icons.Rounded.Flag,
                                 contentDescription = "Active",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -205,7 +205,7 @@ private fun EventEditor(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "All events")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "All events")
                 }
                 OutlinedTextField(
                     value = name,
@@ -219,7 +219,7 @@ private fun EventEditor(
         }
 
         item {
-            Text("Start", style = MaterialTheme.typography.titleSmall)
+            GroupLabel("Start")
             LocationChooser(
                 label = if (current.startKind == EventEntity.START_MY_LOCATION) {
                     "My location (when planning)"
@@ -253,6 +253,7 @@ private fun EventEditor(
                 Text(
                     "Points · ${points.count { it.visited }}/${points.size} visited",
                     style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
                 AddPointButton(
@@ -297,7 +298,7 @@ private fun EventEditor(
                     )
                 }
                 IconButton(onClick = { scope.launch { repo.remove(p) } }) {
-                    Icon(Icons.Filled.RemoveCircleOutline, contentDescription = "Remove from event")
+                    Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = "Remove from event")
                 }
             }
         }
@@ -311,7 +312,7 @@ private fun EventEditor(
                 enabled = isActive || points.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Filled.Flag, contentDescription = null)
+                Icon(Icons.Rounded.Flag, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text(if (isActive) "Exit event mode" else "Enter event mode")
             }
@@ -322,7 +323,7 @@ private fun EventEditor(
                 ) { Text("Reset visited") }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Text(" Delete event", color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -409,7 +410,7 @@ private fun AddPointButton(
     var open by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { open = true }) {
-            Icon(Icons.Filled.Add, contentDescription = null)
+            Icon(Icons.Rounded.Add, contentDescription = null)
             Spacer(Modifier.width(4.dp))
             Text("Add")
         }
@@ -443,30 +444,30 @@ private fun LocationMenu(
         if (includeMyLocation) {
             DropdownMenuItem(
                 text = { Text("My location") },
-                leadingIcon = { Icon(Icons.Filled.MyLocation, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.MyLocation, contentDescription = null) },
                 onClick = { onDismiss(); onMyLocation() },
             )
         }
         DropdownMenuItem(
             text = { Text("Search cave…") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             onClick = { onDismiss(); onSearch() },
         )
         selectedCave?.let { cave ->
             DropdownMenuItem(
                 text = { Text("Selected: ${cave.displayName}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                 onClick = { onDismiss(); onSelectedCave(cave) },
             )
         }
         DropdownMenuItem(
             text = { Text("Map centre") },
-            leadingIcon = { Icon(Icons.Filled.CenterFocusStrong, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.CenterFocusStrong, contentDescription = null) },
             onClick = { onDismiss(); onMapCentre() },
         )
         DropdownMenuItem(
             text = { Text("Coordinates…") },
-            leadingIcon = { Icon(Icons.Filled.EditLocationAlt, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.EditLocationAlt, contentDescription = null) },
             onClick = { onDismiss(); onCoordinates() },
         )
     }
@@ -552,7 +553,7 @@ private fun OfflineSaveSection(
         status = EventOffline.status(context, points, lookupCave)
     }
 
-    Text("Offline", style = MaterialTheme.typography.titleSmall)
+    GroupLabel("Offline")
     val st = status
     Text(
         when {
@@ -592,7 +593,7 @@ private fun OfflineSaveSection(
         enabled = progress == null && (st?.withRef ?: 0) > 0,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
     ) {
-        Icon(Icons.Filled.DownloadForOffline, contentDescription = null)
+        Icon(Icons.Rounded.DownloadForOffline, contentDescription = null)
         Spacer(Modifier.width(6.dp))
         Text(if (st?.complete == true) "Refresh offline copy" else "Save register & photos for offline")
     }

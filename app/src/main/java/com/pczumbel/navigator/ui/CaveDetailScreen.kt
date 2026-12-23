@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,26 +18,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,11 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pczumbel.navigator.appContainer
-import com.pczumbel.navigator.data.CatalogueCave
 import com.pczumbel.navigator.data.CavePosition
 import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.accessLabel
@@ -81,19 +75,11 @@ fun CaveDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(cave?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (cave != null) {
-                        WishButton(wishes.any { it.caveKey in cave.keys }) { mapVm.toggleWish(cave.keys, cave.name) }
-                    }
-                },
-            )
+            PageBar("", onBack) {
+                if (cave != null) {
+                    WishButton(wishes.any { it.caveKey in cave.keys }) { mapVm.toggleWish(cave.keys, cave.name) }
+                }
+            }
         },
     ) { padding ->
         if (cave == null) {
@@ -108,33 +94,45 @@ fun CaveDetailScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
         ) {
+            Text(cave.name, style = MaterialTheme.typography.headlineMedium)
             Text(
                 listOfNotNull(cave.ref, cave.settlement, if (cave.inRegister) null else "Not in the national register")
                     .joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                facts(cave).forEach { AssistChip(onClick = {}, label = { Text(it) }) }
-            }
-            Spacer(Modifier.height(8.dp))
+            StatRow(
+                listOfNotNull(
+                    cave.lengthM?.let { formatMetres(it) to "long" },
+                    cave.verticalM?.let { formatMetres(it) to "vertical extent" },
+                    if (cave.entrances.size > 1) "${cave.entrances.size}" to "entrances" else null,
+                ),
+                Modifier.padding(top = 20.dp),
+            )
+            Tags(
+                listOfNotNull(cave.protection?.let(::protectionLabel)) + cave.access.map(::accessLabel),
+                Modifier.padding(top = 16.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            // All three fit on one line of a phone.
+            val tight = PaddingValues(horizontal = 16.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 cave.mainEntrance?.let { entrance ->
-                    Button(onClick = {
+                    Button(contentPadding = tight, onClick = {
                         mapVm.showCave(cave)
                         onGoToMap()
-                    }) { IconLabel(Icons.Filled.Map, "Show on map") }
-                    FilledTonalButton(onClick = {
+                    }) { IconLabel(Icons.Rounded.Map, "Map") }
+                    FilledTonalButton(contentPadding = tight, onClick = {
                         mapVm.showCave(cave)
                         mapVm.select(null)
                         mapVm.openPlannerTo(entrance)
                         onGoToMap()
-                    }) { IconLabel(Icons.Filled.Directions, "Directions") }
+                    }) { IconLabel(Icons.Rounded.Directions, "Directions") }
                 }
-                OutlinedButton(onClick = onLogVisit) { IconLabel(Icons.Filled.EditNote, "Log visit") }
+                OutlinedButton(contentPadding = tight, onClick = onLogVisit) { IconLabel(Icons.Rounded.EditNote, "Log visit") }
             }
 
             if (cave.entrances.isEmpty()) {
-                Card(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                     Column(Modifier.padding(16.dp)) {
                         Text("Position not known", style = MaterialTheme.typography.titleSmall)
                         Muted(
@@ -189,12 +187,6 @@ fun CaveDetailScreen(
         }
     }
 }
-
-private fun facts(cave: CatalogueCave): List<String> = listOfNotNull(
-    cave.lengthM?.let { "Length ${formatMetres(it)}" },
-    cave.verticalM?.let { "Vertical extent ${formatMetres(it)}" },
-    cave.protection?.let(::protectionLabel),
-) + cave.access.map(::accessLabel)
 
 @Composable
 private fun IconLabel(icon: ImageVector, text: String) = Row(verticalAlignment = Alignment.CenterVertically) {

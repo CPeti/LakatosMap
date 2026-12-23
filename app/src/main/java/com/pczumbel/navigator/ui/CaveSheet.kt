@@ -1,18 +1,8 @@
 package com.pczumbel.navigator.ui
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.ui.platform.LocalContext
-import com.pczumbel.navigator.appContainer
-import com.pczumbel.navigator.data.Visit
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -21,63 +11,50 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import coil.compose.AsyncImage
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.AddLocationAlt
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Button
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AddLocationAlt
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -86,25 +63,46 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
+import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Cadastre
 import com.pczumbel.navigator.data.CadastreEntry
 import com.pczumbel.navigator.data.Cave
+import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.protectionLabel
-import java.net.URLEncoder
 import java.text.DateFormat
 import java.util.Date
+import java.net.URLEncoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface RegisterState {
     data object None : RegisterState
@@ -208,8 +206,8 @@ fun CaveSheet(
         modifier = modifier
             .fillMaxWidth()
             .height(with(density) { heightPx.toDp() }),
-        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-        tonalElevation = 3.dp,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 8.dp,
     ) {
         Column(Modifier.fillMaxSize()) {
@@ -268,7 +266,7 @@ fun CaveSheet(
                         )
                     }
                     if (isCatalogueCave) WishButton(wished, onToggleWish)
-                    IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close") }
+                    IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -278,52 +276,52 @@ fun CaveSheet(
                         Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                    // In event mode, marking it done is the main action, so it comes first.
-                    if (visited != null) {
-                        if (visited) {
-                            OutlinedButton(onClick = onToggleVisited) {
-                                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        // In event mode, marking it done is the main action, so it comes first.
+                        if (visited != null) {
+                            if (visited) {
+                                OutlinedButton(onClick = onToggleVisited) {
+                                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Unmark")
+                                }
+                            } else {
+                                Button(onClick = onToggleVisited) {
+                                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Mark visited")
+                                }
+                            }
+                        }
+                        if (plannerOpen) {
+                            FilledTonalButton(onClick = onAddToRoute) {
+                                Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Unmark")
+                                Text("Add to route")
                             }
                         } else {
-                            Button(onClick = onToggleVisited) {
-                                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            FilledTonalButton(onClick = onDirections) {
+                                Icon(Icons.Rounded.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Mark visited")
+                                Text("Directions")
+                            }
+                        }
+                        if (isCatalogueCave && visited == null) {
+                            OutlinedButton(onClick = onLogVisit) {
+                                Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Log visit", maxLines = 1)
+                            }
+                        }
+                        if (eventName != null && visited == null) {
+                            OutlinedButton(onClick = onAddToEvent) {
+                                Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Add to event", maxLines = 1)
                             }
                         }
                     }
-                    if (plannerOpen) {
-                        FilledTonalButton(onClick = onAddToRoute) {
-                            Icon(Icons.Filled.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Add to route")
-                        }
-                    } else {
-                        FilledTonalButton(onClick = onDirections) {
-                            Icon(Icons.Filled.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Directions")
-                        }
-                    }
-                    if (isCatalogueCave && visited == null) {
-                        OutlinedButton(onClick = onLogVisit) {
-                            Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Log visit", maxLines = 1)
-                        }
-                    }
-                    if (eventName != null && visited == null) {
-                        OutlinedButton(onClick = onAddToEvent) {
-                            Icon(Icons.Filled.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Add to event", maxLines = 1)
-                        }
-                    }
-                    }
                     IconButton(onClick = onCentre) {
-                        Icon(Icons.Filled.CenterFocusStrong, contentDescription = "Centre on map")
+                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = "Centre on map")
                     }
                 }
 
@@ -349,7 +347,7 @@ fun CaveSheet(
                     RegisterSection(ref, register)
                     OsmSection(cave, tags)
                 } else {
-                    SectionTitle("Location", divider = false)
+                    SectionTitle("Location")
                     KeyValue("Coordinates", "%.6f, %.6f".format(cave.lat, cave.lon))
                     Muted("A custom point in this event, not a catalogue cave.")
                 }
@@ -371,8 +369,8 @@ fun Gallery(images: List<Any>, caption: String? = "national cave register") {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(width = 168.dp, height = 120.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { openAt = i },
             )
         }
@@ -404,7 +402,7 @@ fun Gallery(images: List<Any>, caption: String? = "national cave register") {
                     onClick = { openAt = null },
                     modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp),
                 ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close photos", tint = Color.White)
+                    Icon(Icons.Rounded.Close, contentDescription = "Close photos", tint = Color.White)
                 }
             }
         }
@@ -476,29 +474,25 @@ private fun entranceLabel(tags: Map<String, String>, entranceType: String?): Str
  * The three numbers people actually want, preferring the register (authoritative) and falling
  * back to OSM. Kept in the collapsed area so they're readable without dragging.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun KeyFacts(cave: Cave, tags: Map<String, String>, register: RegisterState) {
     val reg = (register as? RegisterState.Loaded)?.entry
     fun regField(label: String) = reg?.fields?.firstOrNull { it.label == label }?.value
         ?.takeUnless { it.startsWith("0 ") }
-    val facts = listOfNotNull(
-        (regField("Hossz") ?: (tags["length"] ?: cave.length)?.let { "$it m" })?.let { "Length $it" },
-        (regField("Mélység") ?: (tags["depth"] ?: cave.depth)?.let { "$it m" })?.let { "Depth $it" },
-        (tags["ele"] ?: cave.elevationM?.toInt()?.toString())?.let { "Elevation $it m" },
-        regField("Védettség")?.let(::protectionLabel),
-    ).map { it.replace("méter", "m") }
-    if (facts.isEmpty()) return
-    Spacer(Modifier.height(4.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        facts.forEach { AssistChip(onClick = {}, label = { Text(it) }) }
-    }
+    fun metres(text: String) = text.replace("méter", "m")
+    val stats = listOfNotNull(
+        (regField("Hossz") ?: (tags["length"] ?: cave.length)?.let { "$it m" })?.let { metres(it) to "long" },
+        (regField("Mélység") ?: (tags["depth"] ?: cave.depth)?.let { "$it m" })?.let { metres(it) to "deep" },
+        (tags["ele"] ?: cave.elevationM?.toInt()?.toString())?.let { "$it m" to "above sea level" },
+    )
+    StatRow(stats, Modifier.padding(top = 14.dp))
+    Tags(listOfNotNull(regField("Védettség")?.let(::protectionLabel)), Modifier.padding(top = 12.dp, bottom = 4.dp))
 }
 
 @Composable
 fun RegisterSection(ref: String?, state: RegisterState) {
     val uri = LocalUriHandler.current
-    SectionTitle("National cave register", divider = false)
+    SectionTitle("National cave register")
     when {
         ref == null -> Muted("No cadastral number (cave:ref) in OSM, so this cave can't be looked up in the register.")
         state is RegisterState.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -563,7 +557,7 @@ fun OsmSection(cave: Cave, tags: Map<String, String>) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         KeyValue("Coordinates", coords, Modifier.weight(1f))
         IconButton(onClick = { clipboard.setText(AnnotatedString(coords)) }) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = "Copy coordinates", modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy coordinates", modifier = Modifier.size(18.dp))
         }
     }
 
@@ -580,11 +574,11 @@ fun OsmSection(cave: Cave, tags: Map<String, String>) {
 
     if (tags.isNotEmpty()) {
         TextButton(onClick = { showAll = !showAll }) {
-            Icon(if (showAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+            Icon(if (showAll) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
             Text(if (showAll) "Hide all tags" else "All ${tags.size} OSM tags")
         }
         if (showAll) {
-            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.padding(10.dp)) {
                     tags.toSortedMap().forEach { (k, v) -> KeyValue(k, v, monospaceKey = true) }
                 }
@@ -598,8 +592,9 @@ fun OsmSection(cave: Cave, tags: Map<String, String>) {
 fun WishButton(wished: Boolean, onToggle: () -> Unit) {
     IconButton(onClick = onToggle) {
         Icon(
-            if (wished) Icons.Filled.Star else Icons.Filled.StarBorder,
+            if (wished) Icons.Rounded.Star else Icons.Rounded.StarBorder,
             contentDescription = if (wished) "Remove from want to visit" else "Want to visit",
+            tint = if (wished) MaterialTheme.colorScheme.tertiary else LocalContentColor.current,
         )
     }
 }
@@ -607,7 +602,7 @@ fun WishButton(wished: Boolean, onToggle: () -> Unit) {
 /** The user's own trips to a cave; tapping one opens its report. */
 @Composable
 fun VisitsSection(visits: List<Visit>, onOpen: (Visit) -> Unit) {
-    SectionTitle("Your visits", divider = false)
+    SectionTitle("Your visits")
     visits.forEach { visit ->
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(visit) }.padding(vertical = 8.dp),
@@ -625,18 +620,14 @@ fun VisitsSection(visits: List<Visit>, onOpen: (Visit) -> Unit) {
                     )
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
         }
     }
 }
 
 @Composable
-fun SectionTitle(text: String, divider: Boolean = true) {
-    Spacer(Modifier.height(16.dp))
-    if (divider) {
-        HorizontalDivider()
-        Spacer(Modifier.height(12.dp))
-    }
+fun SectionTitle(text: String) {
+    Spacer(Modifier.height(24.dp))
     Text(text, style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(4.dp))
 }
@@ -666,7 +657,7 @@ fun LinkButton(text: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.AutoMirrored.Filled.OpenInNew,
+            Icons.AutoMirrored.Rounded.OpenInNew,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp),

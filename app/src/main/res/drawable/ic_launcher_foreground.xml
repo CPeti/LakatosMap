@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Compass needle on the 108dp adaptive-icon canvas (safe zone is the centre 66dp). -->
+<!-- The marker's cave mouth with a lamp in it, on the 108dp adaptive-icon canvas (safe zone is
+     the centre 66dp). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,30 L62,58 L54,52 L46,58 Z" />
+        android:fillColor="#F7F6F0"
+        android:pathData="M54,33 C42,33 33,43 33,55.5 L33,75 L44.5,75 L44.5,59 C44.5,53 48.5,48.8 54,48.8 C59.5,48.8 63.5,53 63.5,59 L63.5,75 L75,75 L75,55.5 C75,43 66,33 54,33 Z" />
     <path
-        android:fillColor="#95D5B2"
-        android:pathData="M54,78 L46,50 L54,56 L62,50 Z" />
+        android:fillColor="#F4C152"
+        android:pathData="M54,60 a5,5 0 1,0 0.01,0 Z" />
 </vector>

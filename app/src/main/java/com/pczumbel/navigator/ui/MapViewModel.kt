@@ -27,6 +27,7 @@ import com.pczumbel.navigator.map.MapyKey
 import com.pczumbel.navigator.route.TourSolver
 import com.pczumbel.navigator.tiles.TilePack
 import com.pczumbel.navigator.tiles.TilePackDownloader
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -42,7 +43,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
-import java.util.UUID
 
 /**
  * Three-state locate button, matching what every map app trains users to expect:

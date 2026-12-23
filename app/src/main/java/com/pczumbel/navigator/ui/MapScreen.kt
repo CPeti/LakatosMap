@@ -1,11 +1,13 @@
 package com.pczumbel.navigator.ui
 
 import android.Manifest
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,23 +35,24 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Cave
-import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.EventPoint
 import com.pczumbel.navigator.data.OfflineRouter
 import com.pczumbel.navigator.data.RoutingData
+import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.haversineMetres
 import com.pczumbel.navigator.location.HeadingLocationOverlay
 import com.pczumbel.navigator.location.HeadingProvider
@@ -409,6 +412,15 @@ fun MapScreen(
             }
             else -> vm.showCave(cave)
         }
+    }
+
+    // Every map layer is light, whatever the theme, so the clock needs dark digits here.
+    val view = LocalView.current
+    val dark = isSystemInDarkTheme()
+    DisposableEffect(view, dark) {
+        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        bars?.isAppearanceLightStatusBars = true
+        onDispose { bars?.isAppearanceLightStatusBars = !dark }
     }
 
     Box(modifier = Modifier.fillMaxSize().onSizeChanged { rootHeightPx = it.height }) {

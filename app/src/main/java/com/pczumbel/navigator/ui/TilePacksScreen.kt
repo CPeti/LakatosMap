@@ -13,18 +13,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,8 +37,8 @@ import com.pczumbel.navigator.tiles.MbtilesImporter
 import com.pczumbel.navigator.tiles.TileCacheCleaner
 import com.pczumbel.navigator.tiles.TilePackRepository
 import com.pczumbel.navigator.tiles.formatBytes
-import kotlinx.coroutines.launch
 import java.io.File
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,14 +78,7 @@ fun TilePacksScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Offline maps") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
+            PageBar("Offline maps", onBack)
         },
     ) { padding ->
         LazyColumn(
@@ -98,7 +87,7 @@ fun TilePacksScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("Downloaded areas", style = MaterialTheme.typography.titleMedium)
+                GroupLabel("Downloaded areas")
             }
 
             if (packs.isEmpty()) {
@@ -111,9 +100,9 @@ fun TilePacksScreen(
             }
 
             items(packs, key = { it.id }) { pack ->
-                Card(Modifier.fillMaxWidth()) {
+                Panel(Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.padding(12.dp),
+                        Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -154,7 +143,7 @@ fun TilePacksScreen(
                                 repo.remove(pack.id)
                             }
                         }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete area")
+                            Icon(Icons.Rounded.Delete, contentDescription = "Delete area")
                         }
                     }
                 }
@@ -162,20 +151,17 @@ fun TilePacksScreen(
 
             item {
                 Spacer(Modifier.height(8.dp))
-                HorizontalDivider()
-                Spacer(Modifier.height(8.dp))
                 RoutingDataSection(segments = routingSegments, states = routingStates)
             }
 
             item {
                 Spacer(Modifier.height(8.dp))
-                HorizontalDivider()
-                Spacer(Modifier.height(8.dp))
-                Text("Imported tile packs", style = MaterialTheme.typography.titleMedium)
+                GroupLabel("Imported tile packs")
                 Text(
                     "Side-load an .mbtiles file to work fully offline with no tile server " +
                         "involved. Built with QGIS or tilemaker.",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) {
@@ -188,9 +174,9 @@ fun TilePacksScreen(
             }
 
             items(archives, key = { it.absolutePath }) { archive: File ->
-                Card(Modifier.fillMaxWidth()) {
+                Panel(Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.padding(12.dp),
+                        Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -201,7 +187,7 @@ fun TilePacksScreen(
                             MbtilesImporter.delete(archive)
                             archives = MbtilesImporter.listArchives()
                         }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete archive")
+                            Icon(Icons.Rounded.Delete, contentDescription = "Delete archive")
                         }
                     }
                 }

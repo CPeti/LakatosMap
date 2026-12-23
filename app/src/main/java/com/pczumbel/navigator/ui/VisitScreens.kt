@@ -13,25 +13,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,7 +45,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -70,10 +68,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Visit
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import java.time.LocalDate
 
 private const val DAY_MS = 86_400_000L
 
@@ -191,19 +189,13 @@ fun VisitEditorScreen(onDone: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(if (vm.isNew) "Log visit" else "Edit visit") },
-                navigationIcon = {
-                    IconButton(onClick = close) { Icon(Icons.Filled.Close, contentDescription = "Close") }
-                },
-                actions = {
-                    Button(
-                        onClick = { vm.save(onDone) },
-                        enabled = visit != null && !vm.busy,
-                        modifier = Modifier.padding(end = 12.dp),
-                    ) { Text("Save") }
-                },
-            )
+            PageBar(if (vm.isNew) "Log visit" else "Edit visit", close, Icons.Rounded.Close, "Close") {
+                Button(
+                    onClick = { vm.save(onDone) },
+                    enabled = visit != null && !vm.busy,
+                    modifier = Modifier.padding(end = 12.dp),
+                ) { Text("Save") }
+            }
         },
     ) { padding ->
         if (visit == null) {
@@ -216,9 +208,9 @@ fun VisitEditorScreen(onDone: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(visit.caveName, style = MaterialTheme.typography.titleLarge)
+            Text(visit.caveName, style = MaterialTheme.typography.headlineSmall)
             OutlinedButton(onClick = { pickingDate = true }) {
-                Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(formatDate(visit.date), modifier = Modifier.padding(start = 8.dp))
             }
             val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
@@ -248,13 +240,16 @@ fun VisitEditorScreen(onDone: () -> Unit) {
             DurationFields(visit.minutesUnderground) { vm.edit { copy(minutesUnderground = it) } }
             Column {
                 Text("Rating", style = MaterialTheme.typography.labelLarge)
-                Row {
+                // The first star lines up with the fields, not its touch target.
+                Row(Modifier.offset(x = (-12).dp)) {
                     (1..5).forEach { n ->
                         // Tapping the current rating again clears it.
                         IconButton(onClick = { vm.edit { copy(rating = n.takeIf { it != rating }) } }) {
                             Icon(
-                                if (n <= (visit.rating ?: 0)) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                if (n <= (visit.rating ?: 0)) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                                 contentDescription = "$n of 5",
+                                tint = if (n <= (visit.rating ?: 0)) MaterialTheme.colorScheme.tertiary
+                                else MaterialTheme.colorScheme.outline,
                             )
                         }
                     }
@@ -267,10 +262,10 @@ fun VisitEditorScreen(onDone: () -> Unit) {
                             model = logbook.photo(name),
                             contentDescription = "Photo",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(110.dp).clip(RoundedCornerShape(10.dp)),
+                            modifier = Modifier.size(110.dp).clip(MaterialTheme.shapes.medium),
                         )
                         IconButton(onClick = { vm.removePhoto(name) }, modifier = Modifier.align(Alignment.TopEnd)) {
-                            Icon(Icons.Filled.Cancel, contentDescription = "Remove photo", tint = Color.White)
+                            Icon(Icons.Rounded.Cancel, contentDescription = "Remove photo", tint = Color.White)
                         }
                     }
                 }
@@ -279,7 +274,7 @@ fun VisitEditorScreen(onDone: () -> Unit) {
                 onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 enabled = !vm.busy,
             ) {
-                Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(if (vm.busy) "Adding…" else "Add photos", modifier = Modifier.padding(start = 8.dp))
             }
             vm.failed?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -354,20 +349,12 @@ fun VisitScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onOpenCave: 
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(visit?.let { formatDate(it.date) } ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = "Edit visit") }
-                    IconButton(onClick = { confirmDelete = true }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete visit")
-                    }
-                },
-            )
+            PageBar("", onBack) {
+                IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = "Edit visit") }
+                IconButton(onClick = { confirmDelete = true }) {
+                    Icon(Icons.Rounded.Delete, contentDescription = "Delete visit")
+                }
+            }
         },
     ) { padding ->
         val v = visit ?: return@Scaffold
@@ -375,11 +362,15 @@ fun VisitScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onOpenCave: 
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 24.dp),
         ) {
-            if (v.title.isNotBlank()) Text(v.title, style = MaterialTheme.typography.headlineSmall)
+            Text(formatDate(v.date), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(v.title.ifBlank { v.caveName }, style = MaterialTheme.typography.headlineMedium)
             LinkRow(listOfNotNull(v.caveName, v.settlement).joinToString(" · ")) { onOpenCave(v.caveKey) }
-            v.companions.ifBlank { null }?.let { KeyValue("With", it) }
-            v.minutesUnderground?.let { KeyValue("Underground", formatMinutes(it)) }
-            v.rating?.let { KeyValue("Rating", "★".repeat(it) + "☆".repeat(5 - it)) }
+            v.rating?.let { Stars(it, Modifier.padding(vertical = 4.dp), size = 22.dp) }
+            StatRow(
+                listOfNotNull(v.minutesUnderground?.let { formatMinutes(it) to "underground" }),
+                Modifier.padding(top = 8.dp),
+            )
+            v.companions.ifBlank { null }?.let { KeyValue("With", it, Modifier.padding(top = 8.dp)) }
             if (v.photoNames.isNotEmpty()) Gallery(v.photoNames.map(logbook::photo), caption = null)
             if (v.report.isNotBlank()) {
                 SelectionContainer {

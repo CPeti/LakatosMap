@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#1B4332</color>
+    <!-- Shown before the first frame; the same as the theme's background. -->
+    <color name="window_background">#F7F6F0</color>
 </resources>

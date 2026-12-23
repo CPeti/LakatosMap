@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,25 +12,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,7 +38,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,14 +50,11 @@ import com.pczumbel.navigator.data.CaveRepository
 import com.pczumbel.navigator.data.Visit
 import com.pczumbel.navigator.data.VisitedEventPoint
 import com.pczumbel.navigator.data.osmKey
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
-
-/** Same purple as the visited marker on the map. */
-val VisitedPurple = Color(0xFF9A6FD0)
+import kotlinx.coroutines.launch
 
 /** One cave with every visit to it, newest first. */
 private data class VisitedCave(val key: String, val visits: List<Visit>)
@@ -110,30 +102,13 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
         }
     }
 
-    Scaffold(
+    TabScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Logbook")
-                        if (visits.isNotEmpty()) {
-                            val minutes = visits.sumOf { it.minutesUnderground ?: 0 }
-                            Text(
-                                listOfNotNull(
-                                    plural(visits.size, "visit"),
-                                    plural(caves.size, "cave"),
-                                    if (minutes > 0) formatMinutes(minutes) + " underground" else null,
-                                ).joinToString(" · "),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                actions = {
+        header = {
+            Column {
+                ScreenHeader("Logbook") {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "Logbook options")
+                        Icon(Icons.Rounded.MoreVert, contentDescription = "Logbook options")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(text = { Text("Export to file…") }, onClick = {
@@ -151,39 +126,47 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
                             })
                         }
                     }
-                },
-            )
+                }
+                if (visits.isNotEmpty()) {
+                    val minutes = visits.sumOf { it.minutesUnderground ?: 0 }
+                    StatRow(
+                        listOfNotNull(
+                            "${visits.size}" to if (visits.size == 1) "visit" else "visits",
+                            "${caves.size}" to if (caves.size == 1) "cave" else "caves",
+                            if (minutes > 0) formatMinutes(minutes) to "underground" else null,
+                        ),
+                        Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                    )
+                }
+            }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = tab) {
+            TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
                 listOf("Visits", "Caves", "Want to visit").forEachIndexed { i, label ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })
                 }
             }
             when (tab) {
                 0 -> if (visits.isEmpty()) {
-                    Empty("No visits yet. Open a cave on the map or in the list and tap Log visit.")
+                    EmptyState("No visits yet", "Open a cave on the map or in the list and tap Log visit.")
                 } else {
                     LazyColumn(Modifier.fillMaxSize()) {
                         visits.groupBy { it.date.year }.forEach { (year, trips) ->
                             item(key = "year $year") {
-                                Text(
+                                GroupLabel(
                                     "$year · ${plural(trips.size, "visit")}",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+                                    Modifier.padding(start = 20.dp, top = 20.dp, bottom = 4.dp),
                                 )
                             }
                             items(trips, key = { it.id }) { visit ->
                                 VisitRow(visit, visit.photoNames.firstOrNull()?.let(logbook::photo)) { onOpenVisit(visit) }
-                                HorizontalDivider()
                             }
                         }
                     }
                 }
                 1 -> if (caves.isEmpty()) {
-                    Empty("Caves you've visited are listed here.")
+                    EmptyState("No caves yet", "Caves you've visited are listed here.")
                 } else {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(caves, key = { it.key }) { cave ->
@@ -191,16 +174,23 @@ fun LogbookScreen(mapVm: MapViewModel, onOpenVisit: (Visit) -> Unit, onOpenCave:
                             TwoLineRow(
                                 last.caveName,
                                 "${plural(cave.visits.size, "visit")} · last ${formatDate(last.date)}",
+                                mark = { CaveMark(visited = true, onMap = true) },
                             ) { onOpenCave(cave.key) }
                         }
                     }
                 }
                 else -> if (wishes.isEmpty()) {
-                    Empty("Tap the star on a cave to put it on this list.")
+                    EmptyState("Nothing planned", "Tap the star on a cave to put it on this list.")
                 } else {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(wishes, key = { it.caveKey }) { wish ->
-                            TwoLineRow(wish.caveName, wish.caveKey.takeUnless { it.startsWith("osm:") }) {
+                            TwoLineRow(
+                                wish.caveName,
+                                wish.caveKey.takeUnless { it.startsWith("osm:") },
+                                mark = {
+                                    Icon(Icons.Rounded.Star, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                                },
+                            ) {
                                 onOpenCave(wish.caveKey)
                             }
                         }
@@ -269,48 +259,59 @@ private fun ImportEventsDialog(
 
 @Composable
 private fun VisitRow(visit: Visit, photo: java.io.File?, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+    Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
 ) {
-    Column(Modifier.weight(1f)) {
-        Text(visit.caveName, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    ArchBox {
+        if (photo != null) {
+            AsyncImage(
+                model = photo,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Text(
+                "${visit.date.dayOfMonth}",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(visit.caveName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             listOfNotNull(
                 formatDate(visit.date),
                 visit.title.ifBlank { null },
                 visit.minutesUnderground?.let(::formatMinutes),
-                visit.rating?.let { "★".repeat(it) },
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-    if (photo != null) {
-        AsyncImage(
-            model = photo,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
-        )
+        visit.rating?.let { Stars(it) }
     }
 }
 
 @Composable
-private fun TwoLineRow(title: String, detail: String?, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
+private fun TwoLineRow(title: String, detail: String?, mark: (@Composable () -> Unit)? = null, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClick = onClick)
+        // Without a mark it is a row in a dialog, which has margins of its own.
+        .padding(horizontal = if (mark != null) 20.dp else 0.dp, vertical = 11.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(14.dp),
+) {
+    mark?.invoke()
+    Column {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         detail?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-}
-
-@Composable
-private fun Empty(text: String) = Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 private fun plural(n: Int, noun: String) = "$n $noun${if (n == 1) "" else "s"}"

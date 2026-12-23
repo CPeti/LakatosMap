@@ -7,13 +7,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -48,10 +51,10 @@ object Routes {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(Routes.MAP, "Map", Icons.Filled.Map),
-    Tab(Routes.CAVES, "Caves", Icons.Filled.Terrain),
-    Tab(Routes.LOGBOOK, "Logbook", Icons.AutoMirrored.Filled.MenuBook),
-    Tab(Routes.MORE, "More", Icons.Filled.MoreHoriz),
+    Tab(Routes.MAP, "Map", Icons.Rounded.Map),
+    Tab(Routes.CAVES, "Caves", Icons.Rounded.Terrain),
+    Tab(Routes.LOGBOOK, "Logbook", Icons.AutoMirrored.Rounded.MenuBook),
+    Tab(Routes.MORE, "More", Icons.Rounded.MoreHoriz),
 )
 
 private fun NavController.toTab(route: String) = navigate(route) {
@@ -73,13 +76,17 @@ fun NavRoot() {
         bottomBar = {
             // Only on the tabs themselves; pages opened from them get the full height.
             if (TABS.any { it.route == current }) {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
                     TABS.forEach { tab ->
                         NavigationBarItem(
                             selected = tab.route == current,
                             onClick = { nav.toTab(tab.route) },
                             icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
                         )
                     }
                 }

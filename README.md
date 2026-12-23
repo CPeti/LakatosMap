@@ -18,6 +18,15 @@ screen: switching tabs destroys the MapView, but not the route, the open cave or
 and other tabs use it to send the map somewhere. In `MapScreen` **the order of the effects
 matters** (camera, base layer, cave query; locate, then moves) — the comments there say why.
 
+## Look
+
+Forest green and limestone, with lamp amber only for what you marked yourself (stars, ratings).
+Colours, type and shapes are in `ui/theme/Theme.kt`; the system's dynamic colours are left out on
+purpose, as a neutral wallpaper turns them grey. Headings and figures use Bricolage Grotesque
+(bundled, OFL). Screens are built from `ui/Components.kt` (`TabScaffold`, `PageBar`, `Panel`,
+`MapPanel`, `StatRow`, `Tags`, `CaveMark`, `SearchField`…): extend those rather than styling a screen
+on its own. Two motifs: the marker's cave arch, and contour lines behind the tab headers.
+
 ## Cave register
 
 `data/CaveRegister.kt` has the full list of the national register: 4,263 caves with length, depth,

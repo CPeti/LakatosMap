@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -48,9 +47,8 @@ fun LayersSheet(
             .padding(bottom = 32.dp),
     ) {
         Text("Map layers", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(16.dp))
-
-        Text("Base map", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(24.dp))
+        GroupLabel("Base map")
         Spacer(Modifier.height(4.dp))
         MapLayers.bases.forEach { layer ->
             LayerRow(
@@ -70,11 +68,8 @@ fun LayersSheet(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider()
-        Spacer(Modifier.height(16.dp))
-
-        Text("Overlays", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(24.dp))
+        GroupLabel("Overlays")
         Text(
             "Drawn on top of the base map. Turistautak is the Hungarian waymarked-trail layer.",
             style = MaterialTheme.typography.bodySmall,
@@ -103,10 +98,8 @@ fun LayersSheet(
             Text("Cave names", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
         }
 
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider()
-        Spacer(Modifier.height(16.dp))
-        Text("This area", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(24.dp))
+        GroupLabel("This area")
         Spacer(Modifier.height(8.dp))
         Button(onClick = onDownloadArea, modifier = Modifier.fillMaxWidth()) {
             Text("Download map for offline use…")
@@ -143,9 +136,9 @@ private fun LayerRow(
                 // about it for this app, so it is shown inline rather than buried.
                 Icon(
                     imageVector = if (layer.bulkDownloadable) {
-                        Icons.Filled.CloudDownload
+                        Icons.Rounded.CloudDownload
                     } else {
-                        Icons.Filled.CloudOff
+                        Icons.Rounded.CloudOff
                     },
                     contentDescription = if (layer.bulkDownloadable) {
                         "Can be downloaded for offline use"

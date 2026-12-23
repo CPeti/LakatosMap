@@ -14,20 +14,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -55,6 +54,7 @@ import com.pczumbel.navigator.data.RoutingData
 import com.pczumbel.navigator.data.formatDistance
 import com.pczumbel.navigator.data.formatDuration
 import com.pczumbel.navigator.tiles.formatBytes
+import com.pczumbel.navigator.ui.theme.mapColors
 import kotlinx.coroutines.delay
 import org.osmdroid.util.GeoPoint
 
@@ -93,7 +93,6 @@ fun waypointBadge(index: Int, count: Int): String = when (index) {
     else -> index.toString()
 }
 
-private val RouteBlue = Color(0xFF2D7DD2)
 
 /**
  * Non-modal route planner. Lives in the bottom stack with the other cards so the map stays
@@ -122,8 +121,8 @@ fun RoutePlannerCard(
     onToggleCollapsed: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 8.dp)) {
+    MapPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = if (collapsed) {
@@ -138,12 +137,12 @@ fun RoutePlannerCard(
                 )
                 IconButton(onClick = onToggleCollapsed) {
                     Icon(
-                        if (collapsed) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        if (collapsed) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                         contentDescription = if (collapsed) "Expand planner" else "Collapse planner",
                     )
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close directions")
+                    Icon(Icons.Rounded.Close, contentDescription = "Close directions")
                 }
             }
 
@@ -171,12 +170,12 @@ fun RoutePlannerCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onAddStop) {
-                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
                         Text("Add stop")
                     }
                     TextButton(onClick = onReverse) {
-                        Icon(Icons.Filled.SwapVert, contentDescription = null)
+                        Icon(Icons.Rounded.SwapVert, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
                         Text("Reverse")
                     }
@@ -263,7 +262,7 @@ private fun RouteTotals(plan: RoutePlan) {
                 append(formatDuration(plan.durationSeconds))
                 plan.ascentMetres?.let { append(" · ↑$it m") }
             },
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
         )
         Text(
             text = "%s straight line · %.1f× detour · %s"
@@ -297,7 +296,7 @@ private fun WaypointRow(
     var menuOpen by remember { mutableStateOf(false) }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = RouteBlue, modifier = Modifier.size(26.dp)) {
+        Surface(shape = CircleShape, color = MaterialTheme.mapColors.route, modifier = Modifier.size(26.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Text(badge, color = Color.White, style = MaterialTheme.typography.labelMedium)
             }
@@ -322,7 +321,7 @@ private fun WaypointRow(
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text("My location") },
-                    leadingIcon = { Icon(Icons.Filled.MyLocation, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.MyLocation, contentDescription = null) },
                     enabled = canUseMyLocation,
                     onClick = {
                         menuOpen = false
@@ -332,7 +331,7 @@ private fun WaypointRow(
                 selectedCave?.let { cave ->
                     DropdownMenuItem(
                         text = { Text("Selected: ${cave.displayName}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                         onClick = {
                             menuOpen = false
                             onSet(Waypoint.CavePoint(cave))
@@ -341,7 +340,7 @@ private fun WaypointRow(
                 }
                 DropdownMenuItem(
                     text = { Text("Search cave…") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     onClick = {
                         menuOpen = false
                         onSearch()
@@ -349,7 +348,7 @@ private fun WaypointRow(
                 )
                 DropdownMenuItem(
                     text = { Text("Map centre") },
-                    leadingIcon = { Icon(Icons.Filled.CenterFocusStrong, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.CenterFocusStrong, contentDescription = null) },
                     onClick = {
                         menuOpen = false
                         onMapCentre()
@@ -359,13 +358,13 @@ private fun WaypointRow(
         }
 
         IconButton(onClick = onUp, enabled = canMoveUp, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move up")
+            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Move up")
         }
         IconButton(onClick = onDown, enabled = canMoveDown, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move down")
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Move down")
         }
         IconButton(onClick = onRemove, enabled = canRemove, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.Filled.RemoveCircleOutline, contentDescription = "Remove")
+            Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = "Remove")
         }
     }
 }

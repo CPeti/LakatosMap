@@ -16,30 +16,25 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.WrongLocation
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -161,40 +156,26 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
         snapshotFlow { listing?.filter }.filterNotNull().distinctUntilChanged().drop(1).collect { listState.scrollToItem(0) }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Caves")
-                        listing?.let {
-                            Text(
-                                "${it.caves.size} caves",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                actions = { SortMenu(filter.sort) { vm.update { copy(sort = it) } } },
-            )
+    TabScaffold(
+        header = {
+            ScreenHeader("Caves", listing?.let { "%,d in the list".format(it.caves.size) }) {
+                SortMenu(filter.sort) { vm.update { copy(sort = it) } }
+            }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
+            SearchField(
                 value = vm.query,
                 onValueChange = vm::search,
-                placeholder = { Text("Name, number or settlement") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (vm.query.isNotEmpty()) {
+                placeholder = "Name, number or settlement",
+                modifier = Modifier.padding(horizontal = 16.dp),
+                trailing = if (vm.query.isEmpty()) null else {
+                    {
                         IconButton(onClick = { vm.search("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
                         }
                     }
                 },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -220,7 +201,8 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
                     selected = filter.settlement != null,
                     onClick = { showSettlements = true },
                     label = { Text(filter.settlement ?: "Settlement") },
-                    trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+                    trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null) },
+                    shape = CircleShape,
                 )
                 ChoiceChip(
                     label = "Protection", chosen = filter.protection, options = PROTECTION,
@@ -244,11 +226,7 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
                 shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                shown.caves.isEmpty() -> Text(
-                    "No caves match.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
+                shown.caves.isEmpty() -> EmptyState("No caves match", "Try a shorter name, or clear a filter.")
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(shown.caves, key = { it.key }) { cave ->
                         CaveRow(
@@ -258,7 +236,6 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
                             distance = cave.distanceFrom(shown.origin.lat, shown.origin.lon),
                             onClick = { onOpenCave(cave) },
                         )
-                        HorizontalDivider()
                     }
                 }
             }
@@ -281,17 +258,16 @@ fun CavesScreen(mapVm: MapViewModel, onOpenCave: (CatalogueCave) -> Unit) {
 @Composable
 private fun CaveRow(cave: CatalogueCave, visited: Boolean, wished: Boolean, distance: Double?, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        CaveMark(visited = visited, onMap = cave.entrances.isNotEmpty())
         Column(Modifier.weight(1f)) {
             Text(cave.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     cave.settlement ?: if (cave.inRegister) null else "Map only",
-                    cave.lengthM?.let { formatMetres(it) },
-                    cave.verticalM?.let { "↕ " + formatMetres(it) },
                     distance?.let { formatDistance(it) + " away" },
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -300,18 +276,23 @@ private fun CaveRow(cave: CatalogueCave, visited: Boolean, wished: Boolean, dist
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        val small = Modifier.size(20.dp)
-        if (wished) Icon(Icons.Filled.Star, contentDescription = "Want to visit", modifier = small)
-        if (visited) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = "Visited", modifier = small, tint = VisitedPurple)
-        }
-        if (cave.entrances.isEmpty()) {
+        if (wished) {
             Icon(
-                Icons.Filled.WrongLocation,
-                contentDescription = "Not on the map",
-                modifier = small,
-                tint = MaterialTheme.colorScheme.outline,
+                Icons.Rounded.Star,
+                contentDescription = "Want to visit",
+                tint = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.size(20.dp),
             )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            cave.lengthM?.let { Text(formatMetres(it), style = MaterialTheme.typography.titleSmall) }
+            cave.verticalM?.let {
+                Text(
+                    "↕ " + formatMetres(it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -321,14 +302,14 @@ private fun SortMenu(sort: CaveSort, onChoose: (CaveSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {
-            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort")
+            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Sort")
             Text(sort.label, modifier = Modifier.padding(start = 6.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             CaveSort.entries.forEach {
                 DropdownMenuItem(
                     text = { Text(it.label) },
-                    trailingIcon = { if (it == sort) Icon(Icons.Filled.Check, contentDescription = null) },
+                    trailingIcon = { if (it == sort) Icon(Icons.Rounded.Check, contentDescription = null) },
                     onClick = {
                         open = false
                         onChoose(it)
@@ -341,7 +322,7 @@ private fun SortMenu(sort: CaveSort, onChoose: (CaveSort) -> Unit) {
 
 @Composable
 private fun ToggleChip(label: String, on: Boolean, onClick: () -> Unit) =
-    FilterChip(selected = on, onClick = onClick, label = { Text(label) })
+    FilterChip(selected = on, onClick = onClick, label = { Text(label) }, shape = CircleShape)
 
 @Composable
 private fun <T : Any> ChoiceChip(
@@ -357,7 +338,8 @@ private fun <T : Any> ChoiceChip(
             selected = chosen != null,
             onClick = { open = true },
             label = { Text(chosen?.let(text) ?: label) },
-            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+            trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null) },
+            shape = CircleShape,
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
@@ -370,7 +352,7 @@ private fun <T : Any> ChoiceChip(
             options.forEach {
                 DropdownMenuItem(
                     text = { Text(text(it)) },
-                    trailingIcon = { if (it == chosen) Icon(Icons.Filled.Check, contentDescription = null) },
+                    trailingIcon = { if (it == chosen) Icon(Icons.Rounded.Check, contentDescription = null) },
                     onClick = {
                         open = false
                         onChoose(it)

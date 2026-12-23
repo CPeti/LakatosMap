@@ -1,8 +1,10 @@
 package com.pczumbel.navigator.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,23 +13,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LocationSearching
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.LocationSearching
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,8 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pczumbel.navigator.R
 import com.pczumbel.navigator.tiles.DownloadState
-
-private val EventOrange = Color(0xFFE8590C)
+import com.pczumbel.navigator.ui.theme.mapColors
 
 /** The search bar at rest: a full-width target that opens [CaveSearchBar]. */
 @Composable
@@ -54,14 +55,15 @@ fun SearchPill(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().height(56.dp),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 "Search caves",
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 12.dp),
             )
@@ -93,14 +95,14 @@ fun EventBanner(
     onExit: () -> Unit,
 ) {
     Surface(
-        color = EventOrange,
+        color = MaterialTheme.mapColors.event,
         contentColor = Color.White,
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Flag, contentDescription = null)
+            Icon(Icons.Rounded.Flag, contentDescription = null)
             Column(Modifier.weight(1f).padding(start = 8.dp, top = 4.dp, bottom = 4.dp)) {
                 Text(
                     name,
@@ -115,8 +117,8 @@ fun EventBanner(
                 enabled = !routing && visited < total,
                 colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
             ) { Text("Plan route") }
-            IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "Search caves") }
-            IconButton(onClick = onExit) { Icon(Icons.Filled.Close, contentDescription = "Exit event mode") }
+            IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, contentDescription = "Search caves") }
+            IconButton(onClick = onExit) { Icon(Icons.Rounded.Close, contentDescription = "Exit event mode") }
         }
     }
 }
@@ -127,16 +129,16 @@ fun CompassButton(orientation: Float, onClick: () -> Unit, modifier: Modifier = 
         onClick = onClick,
         modifier = modifier.size(48.dp),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 4.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
             // Needle points to north on the map: the map is drawn rotated by the orientation,
             // so north on screen is at that same angle.
             Icon(
-                Icons.Filled.Navigation,
+                Icons.Rounded.Navigation,
                 contentDescription = "Reset to north",
-                tint = Color(0xFFD93025),
+                tint = MaterialTheme.mapColors.north,
                 modifier = Modifier.size(28.dp).rotate(orientation),
             )
         }
@@ -145,11 +147,12 @@ fun CompassButton(orientation: Float, onClick: () -> Unit, modifier: Modifier = 
 
 @Composable
 fun DownloadProgressCard(state: DownloadState.Running, onCancel: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
+    MapPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
             Text(
                 "${state.layerLabel} (${state.layerIndex}/${state.layerCount}) — " +
                     "z${state.currentZoom}, ${state.done}/${state.total} tiles",
+                style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth())
@@ -186,43 +189,55 @@ fun MapSideButtons(
     onLocate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (busy) CircularProgressIndicator(modifier = Modifier.size(24.dp))
-        SideButton(rememberVectorPainter(Icons.Filled.Layers), "Map layers", active = false, onLayers)
-        if (showEvents) {
-            SideButton(
-                rememberVectorPainter(Icons.Filled.Flag), "Events", active = eventMode, onEvents,
-                activeColor = EventOrange, activeTint = Color.White,
+        // One rail for what the map shows and does; locating is used most, so it stands alone.
+        Rail {
+            RailButton(rememberVectorPainter(Icons.Rounded.Layers), "Map layers", active = false, onLayers)
+            if (showEvents) {
+                RailButton(
+                    rememberVectorPainter(Icons.Rounded.Flag), "Events", active = eventMode, onEvents,
+                    activeColor = MaterialTheme.mapColors.event, activeTint = Color.White,
+                )
+            }
+            RailButton(rememberVectorPainter(Icons.Rounded.Directions), "Directions", active = plannerOpen, onDirections)
+            RailButton(
+                painterResource(R.drawable.ic_cave_toggle),
+                if (cavesVisible) "Hide caves" else "Show caves",
+                active = cavesVisible,
+                onToggleCaves,
             )
         }
-        SideButton(rememberVectorPainter(Icons.Filled.Directions), "Directions", active = plannerOpen, onDirections)
-        SideButton(
-            painterResource(R.drawable.ic_cave_toggle),
-            if (cavesVisible) "Hide caves" else "Show caves",
-            active = cavesVisible,
-            onToggleCaves,
-        )
-        SideButton(
-            rememberVectorPainter(
+        Rail {
+            RailButton(
+                rememberVectorPainter(
+                    when (locateMode) {
+                        LocateMode.OFF -> Icons.Rounded.LocationSearching
+                        LocateMode.FOLLOW -> Icons.Rounded.MyLocation
+                        LocateMode.FOLLOW_ROTATE -> Icons.Rounded.Explore
+                    },
+                ),
                 when (locateMode) {
-                    LocateMode.OFF -> Icons.Filled.LocationSearching
-                    LocateMode.FOLLOW -> Icons.Filled.MyLocation
-                    LocateMode.FOLLOW_ROTATE -> Icons.Filled.Explore
+                    LocateMode.OFF -> "Centre on my location"
+                    LocateMode.FOLLOW -> "Align map to heading"
+                    LocateMode.FOLLOW_ROTATE -> "Stop following"
                 },
-            ),
-            when (locateMode) {
-                LocateMode.OFF -> "Centre on my location"
-                LocateMode.FOLLOW -> "Align map to heading"
-                LocateMode.FOLLOW_ROTATE -> "Stop following"
-            },
-            active = locateMode != LocateMode.OFF,
-            onLocate,
-        )
+                active = locateMode != LocateMode.OFF,
+                onLocate,
+            )
+        }
     }
 }
 
 @Composable
-private fun SideButton(
+private fun Rail(content: @Composable ColumnScope.() -> Unit) = Surface(
+    shape = CircleShape,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shadowElevation = 4.dp,
+) { Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content) }
+
+@Composable
+private fun RailButton(
     painter: Painter,
     description: String,
     active: Boolean,
@@ -230,10 +245,14 @@ private fun SideButton(
     activeColor: Color = MaterialTheme.colorScheme.primary,
     activeTint: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
-    SmallFloatingActionButton(
+    val background by animateColorAsState(if (active) activeColor else Color.Transparent, label = "rail")
+    IconButton(
         onClick = onClick,
-        containerColor = if (active) activeColor else MaterialTheme.colorScheme.surface,
-        contentColor = if (active) activeTint else MaterialTheme.colorScheme.onSurface,
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = background,
+            contentColor = if (active) activeTint else MaterialTheme.colorScheme.onSurface,
+        ),
+        modifier = Modifier.size(48.dp),
     ) {
         Icon(painter, contentDescription = description, modifier = Modifier.size(24.dp))
     }

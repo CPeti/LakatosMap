@@ -9,17 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,35 +61,32 @@ fun CaveSearchBar(
     LaunchedEffect(query, index) {
         if (index == null) return@LaunchedEffect
         val (lat, lon) = origin()
-        results = withContext(Dispatchers.Default) { index.search(query, lat, lon) }
+        // Null, not empty: "no match" for a blank search would flash at the first letter typed.
+        results = if (query.isBlank()) null else withContext(Dispatchers.Default) { index.search(query, lat, lon) }
     }
     // Otherwise the list holds on to the row it was showing and the best match is off the top.
     LaunchedEffect(results) { listState.scrollToItem(0) }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Card(Modifier.fillMaxWidth()) {
-            OutlinedTextField(
+        Surface(shape = CircleShape, shadowElevation = 4.dp, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            SearchField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                placeholder = { Text("Search caves by name or number") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    IconButton(onClick = onClose) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close search")
-                    }
-                },
-                singleLine = true,
+                placeholder = "Search caves by name or number",
+                container = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-            )
+            ) {
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close search") }
+            }
         }
 
         val shown = results
         if (query.isNotBlank() && index != null && shown != null) {
-            Spacer(Modifier.padding(top = 6.dp))
+            Spacer(Modifier.padding(top = 4.dp))
             // Takes what the results need, up to the keyboard.
-            Card(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+            MapPanel(Modifier.fillMaxWidth().weight(1f, fill = false)) {
                 if (shown.isEmpty()) {
                     Text(
                         text = if (index.size == 0) {
@@ -133,7 +129,6 @@ fun CaveSearchBar(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            HorizontalDivider()
                         }
                     }
                 }

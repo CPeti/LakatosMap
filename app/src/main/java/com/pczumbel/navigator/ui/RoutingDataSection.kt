@@ -7,10 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,7 +36,7 @@ fun RoutingDataSection(
     states: Map<String, RoutingData.State>,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        Text("Routing data", style = MaterialTheme.typography.titleMedium)
+        GroupLabel("Routing data")
         Text(
             "Lets directions work with no signal. Comes in fixed 5° tiles — the only size the " +
                 "routing data exists in — so one tile covers a large region.",
@@ -48,8 +47,8 @@ fun RoutingDataSection(
 
         segments.forEach { segment ->
             val state = states[segment] ?: RoutingData.State.Missing
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(segment, style = MaterialTheme.typography.titleSmall)
                         KNOWN_COVERAGE[segment]?.let {
@@ -84,13 +83,13 @@ fun RoutingDataSection(
                     }
                     when (state) {
                         is RoutingData.State.Installed -> IconButton(onClick = { RoutingData.delete(segment) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete routing data")
+                            Icon(Icons.Rounded.Delete, contentDescription = "Delete routing data")
                         }
                         is RoutingData.State.Downloading -> IconButton(onClick = { RoutingData.cancel(segment) }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Cancel download")
+                            Icon(Icons.Rounded.Close, contentDescription = "Cancel download")
                         }
                         else -> IconButton(onClick = { RoutingData.download(segment) }) {
-                            Icon(Icons.Filled.Download, contentDescription = "Download routing data")
+                            Icon(Icons.Rounded.Download, contentDescription = "Download routing data")
                         }
                     }
                 }
