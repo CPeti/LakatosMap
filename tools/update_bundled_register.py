@@ -26,7 +26,7 @@ def number(text):
 
 
 def main():
-    request = urllib.request.Request(URL, headers={"User-Agent": "lakatosmap-build/0.1 (bundled cave register)"})
+    request = urllib.request.Request(URL, headers={"User-Agent": "melypont-build/0.1 (bundled cave register)"})
     with urllib.request.urlopen(request, timeout=120) as response:
         page = response.read().decode("utf-8")
 

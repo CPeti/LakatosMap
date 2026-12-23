@@ -62,7 +62,7 @@ def main():
         data=QUERY.encode(),
         headers={
             "Content-Type": "text/plain; charset=utf-8",
-            "User-Agent": "lakatosmap-build/0.1 (bundled cave catalogue)",
+            "User-Agent": "melypont-build/0.1 (bundled cave catalogue)",
         },
     )
     print("Querying Overpass...")
