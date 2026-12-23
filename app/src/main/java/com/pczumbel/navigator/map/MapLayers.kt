@@ -19,6 +19,12 @@ data class LayerSource(
     val tileSource: OnlineTileSourceBase,
     val bulkDownloadable: Boolean,
     val downloadNote: String? = null,
+    /**
+     * How large this layer's tiles are drawn, relative to osmdroid's DPI-scaled default.
+     * Below 1 the map is drawn smaller, labels included, and finer zoom levels are fetched
+     * for the same view.
+     */
+    val tileScale: Float = 1f,
 )
 
 /** Esri serves z/y/x, not the z/x/y that XYTileSource assumes. */
@@ -122,6 +128,10 @@ object MapLayers {
         attribution = "© Seznam.cz",
         bulkDownloadable = true,
         downloadNote = "Every tile spends API credits — keep offline areas modest.",
+        // Mapy's labels are baked into the raster and come out large on a phone; drawing the
+        // tiles at 75% shrinks the text to match the other layers. Costs ~1.8× the tiles
+        // (and API credits) per screen.
+        tileScale = 0.75f,
         tileSource = MapyTileSource(),
     )
 

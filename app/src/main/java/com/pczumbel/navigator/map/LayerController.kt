@@ -5,6 +5,7 @@ import android.graphics.Color
 import org.osmdroid.tileprovider.MapTileProviderBasic
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.TilesOverlay
+import kotlin.math.log2
 
 /**
  * Owns the base tile source and the transparent overlay layers on a MapView.
@@ -21,9 +22,21 @@ class LayerController(
     private val active = LinkedHashMap<String, TilesOverlay>()
     private val providers = LinkedHashMap<String, MapTileProviderBasic>()
     private var offlineOnly = false
+    private var baseSet = false
 
     fun setBase(layer: LayerSource) {
+        val oldScale = mapView.tilesScaleFactor
+        val zoom = mapView.zoomLevelDouble
+        // Set before the tile source: setTileSource is what recomputes the tile size.
+        mapView.tilesScaleFactor = layer.tileScale
         mapView.setTileSource(layer.tileSource)
+        // Switching between layers drawn at different scales: shift the zoom so the view
+        // keeps showing the same area. Not on the first call, where the restored camera
+        // zoom was already saved under this layer's scale.
+        if (baseSet && oldScale != layer.tileScale) {
+            mapView.controller.setZoom(zoom + log2(oldScale / layer.tileScale).toDouble())
+        }
+        baseSet = true
         mapView.setUseDataConnection(!offlineOnly)
         mapView.invalidate()
     }
