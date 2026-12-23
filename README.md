@@ -49,7 +49,7 @@ to do them in. Off by default; switch it on under *More*.
 
 Needs Android 8 or newer.
 
-1. Download the APK from the [latest release](https://github.com/CPeti/LakatosMap/releases/latest).
+1. Download the APK from the [latest release](https://github.com/CPeti/Melypont/releases/latest).
 2. Open it on the phone, and allow installing from that app if asked.
 
 A new version installs over the old one and keeps your data. The app was called LakatosMap up to
