@@ -35,6 +35,7 @@ data class CatalogueCave(
         ).map(::foldAccents).filter { it.isNotEmpty() }.distinct()
 
     val sortName: String = foldAccents(name)
+    val foldedRef: String? = ref?.let(::foldAccents)
 
     /** The entrance to show first: the one carrying the cave's own name, if any. */
     val mainEntrance: Cave? = entrances.firstOrNull { it.name != null && foldAccents(it.name) == sortName }
@@ -44,6 +45,10 @@ data class CatalogueCave(
         entrances.minOfOrNull { haversineMetres(lat, lon, it.lat, it.lon) }
 }
 
+// Unnamed entrances last: "Unnamed entrance (123…)" isn't something to browse by name.
+private val BY_NAME = compareBy<CatalogueCave>({ !it.named }, { it.sortName })
+
+/** Sorted by name, which [filterCaves] relies on. */
 fun buildCatalogue(
     register: List<RegisterCave>,
     entrances: List<Cave>,
@@ -82,7 +87,7 @@ fun buildCatalogue(
             entrances = group,
         )
     }
-    return registered + mapOnly
+    return (registered + mapOnly).sortedWith(BY_NAME)
 }
 
 /** The joined list, kept up to date as any of its three sources changes. */
@@ -117,6 +122,7 @@ data class CaveFilter(
     val active: Boolean get() = copy(query = "", sort = CaveSort.NAME) != CaveFilter()
 }
 
+/** [caves] must be in name order, as [buildCatalogue] returns them: the sorts here are stable and keep it. */
 fun filterCaves(
     caves: List<CatalogueCave>,
     filter: CaveFilter,
@@ -137,26 +143,18 @@ fun filterCaves(
             (filter.visited == null || c.keys.any { it in visitedKeys } == filter.visited) &&
             (!filter.wished || c.keys.any { it in wishedKeys })
     }
-    // Unnamed entrances last: "Unnamed entrance (123…)" isn't something to browse by name.
-    val byName = compareBy<CatalogueCave>({ !it.named }, { it.sortName })
-    val order: Comparator<CatalogueCave> = when (filter.sort) {
+    return when (filter.sort) {
         CaveSort.NAME ->
             // While searching: the cave with exactly that number, then names starting with the text,
             // then mere mentions.
-            if (needle.isEmpty()) byName
-            else compareBy<CatalogueCave>(
-                { c -> c.ref == null || foldAccents(c.ref) != needle },
-                { !it.sortName.startsWith(needle) },
-            ).then(byName)
-        CaveSort.LENGTH -> compareByDescending<CatalogueCave> { it.lengthM ?: 0.0 }.then(byName)
-        CaveSort.DEPTH -> compareByDescending<CatalogueCave> { it.verticalM ?: 0.0 }.then(byName)
-        CaveSort.DISTANCE -> {
-            // Measured once per cave, not once per comparison.
-            val distance = matches.associateWith { it.distanceFrom(fromLat, fromLon) ?: Double.MAX_VALUE }
-            compareBy<CatalogueCave> { distance.getValue(it) }.then(byName)
-        }
+            if (needle.isEmpty()) matches
+            else matches.sortedBy { if (it.foldedRef == needle) 0 else if (it.sortName.startsWith(needle)) 1 else 2 }
+        CaveSort.LENGTH -> matches.sortedByDescending { it.lengthM ?: 0.0 }
+        CaveSort.DEPTH -> matches.sortedByDescending { it.verticalM ?: 0.0 }
+        // Measured once per cave, not once per comparison.
+        CaveSort.DISTANCE -> matches.map { it to (it.distanceFrom(fromLat, fromLon) ?: Double.MAX_VALUE) }
+            .sortedBy { it.second }.map { it.first }
     }
-    return matches.sortedWith(order)
 }
 
 /** The register's Hungarian wording in the app's language; unknown values pass through. */

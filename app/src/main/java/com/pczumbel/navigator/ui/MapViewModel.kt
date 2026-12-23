@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.CatalogueCave
 import com.pczumbel.navigator.data.Cave
+import com.pczumbel.navigator.data.CaveSearchIndex
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.RoutePlan
 import com.pczumbel.navigator.data.RouteService
@@ -26,6 +27,7 @@ import com.pczumbel.navigator.map.MapyKey
 import com.pczumbel.navigator.route.TourSolver
 import com.pczumbel.navigator.tiles.TilePack
 import com.pczumbel.navigator.tiles.TilePackDownloader
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +35,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.osmdroid.util.BoundingBox
@@ -97,6 +101,12 @@ class MapViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** The transient line at the bottom of the map. */
     var message by mutableStateOf<String?>(null)
+
+    /** Every entrance on the map, ready to search; null until the catalogue has loaded. */
+    val searchIndex: StateFlow<CaveSearchIndex?> = container.catalogue.caves
+        .map { caves -> caves?.let { CaveSearchIndex(it.flatMap(CatalogueCave::entrances)) } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun select(cave: Cave?) {
         selectedCave = cave

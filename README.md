@@ -347,7 +347,8 @@ Installed SDK packages: `platform-tools`, `platforms;android-35`, `build-tools;3
 
 ```powershell
 $env:JAVA_HOME = "D:\programs\Android\Android Studio\jbr"
-.\gradlew.bat installDebug          # needs a connected device
+.\gradlew.bat installRelease        # for everyday use: 3-4x faster than the debug build
+.\gradlew.bat installDebug          # for debugging; same key, so either installs over the other
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
 ```
 

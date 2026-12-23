@@ -46,11 +46,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.pczumbel.navigator.appContainer
 import com.pczumbel.navigator.data.Cave
 import com.pczumbel.navigator.data.Visit
-import com.pczumbel.navigator.data.CaveHit
 import com.pczumbel.navigator.data.EventEntity
 import com.pczumbel.navigator.data.EventPoint
 import com.pczumbel.navigator.data.haversineMetres
-import com.pczumbel.navigator.data.searchCaves
 import com.pczumbel.navigator.location.HeadingLocationOverlay
 import com.pczumbel.navigator.location.HeadingProvider
 import com.pczumbel.navigator.location.headingChanged
@@ -126,9 +124,7 @@ fun MapScreen(
 
     // Non-null while the search bar is open.
     var searchTarget by remember { mutableStateOf<SearchTarget?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
-    var searchCorpus by remember { mutableStateOf<List<Cave>>(emptyList()) }
-    var searchResults by remember { mutableStateOf<List<CaveHit>>(emptyList()) }
+    val searchIndex by vm.searchIndex.collectAsStateWithLifecycle()
 
     var showEventSheet by remember { mutableStateOf(false) }
     var editingEventId by remember { mutableStateOf<Long?>(null) }
@@ -148,7 +144,6 @@ fun MapScreen(
     val iconFactory = remember { CaveIconFactory(context) }
     val routeLayer = remember(mapView) { RouteLayer(mapView, iconFactory) }
     val downloadState by vm.downloader.state.collectAsStateWithLifecycle()
-    val totalCaves by caveRepo.observeCount().collectAsStateWithLifecycle(initialValue = 0)
 
     // Clusters are recomputed only when the integer zoom changes, not on every frame of a pinch.
     val zoomLevel = camera.zoom.toInt()
@@ -369,23 +364,6 @@ fun MapScreen(
         }
     }
 
-    // The search corpus is loaded once when search opens rather than observed: the catalog
-    // only changes on an explicit fetch, and observing 2,000 rows continuously is wasteful.
-    LaunchedEffect(searchTarget != null, totalCaves, positions) {
-        if (searchTarget != null) {
-            searchCorpus = caveRepo.all() + positions.map { it.asCave() }
-        }
-    }
-
-    LaunchedEffect(searchQuery, searchCorpus, camera.lat, camera.lon) {
-        searchResults = searchCaves(
-            caves = searchCorpus,
-            query = searchQuery,
-            fromLat = vm.lastFix?.latitude ?: camera.lat,
-            fromLon = vm.lastFix?.longitude ?: camera.lon,
-        )
-    }
-
     fun reopenEventEditor(eventId: Long) {
         editingEventId = eventId
         showEventSheet = true
@@ -394,9 +372,6 @@ fun MapScreen(
     fun onSearchPick(cave: Cave) {
         val target = searchTarget
         searchTarget = null
-        // Clear on pick, not just on dismiss: otherwise reopening search shows the previous
-        // query and typing appends to it.
-        searchQuery = ""
         when (target) {
             is SearchTarget.Event -> {
                 // Opened from the event editor: fill the start or add a point, then go back.
@@ -456,17 +431,17 @@ fun MapScreen(
             Column(Modifier.align(Alignment.TopCenter).padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     searchTarget != null -> CaveSearchBar(
-                        query = searchQuery,
-                        results = searchResults,
-                        totalCaves = totalCaves,
-                        onQueryChange = { searchQuery = it },
+                        index = searchIndex,
+                        origin = {
+                            vm.lastFix?.let { it.latitude to it.longitude } ?: (vm.camera.lat to vm.camera.lon)
+                        },
                         onPick = { onSearchPick(it.cave) },
                         onClose = {
                             // Cancelled a pick for the event editor: go back to it.
                             (searchTarget as? SearchTarget.Event)?.let { reopenEventEditor(it.eventId) }
                             searchTarget = null
-                            searchQuery = ""
                         },
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     eventMode -> EventBanner(
                         name = activeEvent?.name ?: "Event",
@@ -498,7 +473,8 @@ fun MapScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                MapSideButtons(
+                // Search results need the room, and the buttons would cover their distances.
+                if (searchTarget == null) MapSideButtons(
                     busy = vm.fetchingCaves || vm.routing,
                     showEvents = competitionMode,
                     eventMode = eventMode,
@@ -535,7 +511,7 @@ fun MapScreen(
                 vm.message?.let { StatusMessage(it) }
 
                 // Last in the stack, so it sits at the bottom edge and other cards stack above.
-                if (vm.plannerOpen) {
+                if (vm.plannerOpen && searchTarget == null) {
                     RoutePlannerCard(
                         waypoints = vm.waypoints,
                         plan = vm.route,
@@ -618,7 +594,6 @@ fun MapScreen(
     BackHandler(enabled = searchTarget != null) {
         (searchTarget as? SearchTarget.Event)?.let { reopenEventEditor(it.eventId) }
         searchTarget = null
-        searchQuery = ""
     }
 
     if (showEventSheet) {

@@ -23,44 +23,64 @@ fun foldAccents(text: String): String {
     return buildString(plain.length) { plain.forEach { if (it.isLetterOrDigit()) append(it.lowercaseChar()) } }
 }
 
-data class CaveHit(val cave: Cave, val distanceMetres: Double?)
+/** [entrances] counts the same-named entrances this row stands for. */
+data class CaveHit(val cave: Cave, val distanceMetres: Double, val entrances: Int = 1)
 
-/**
- * Ranks by match quality first, then distance: an exact prefix match for what you typed is
- * almost always what you meant, even if a substring match happens to be nearer.
- */
-fun searchCaves(
-    caves: List<Cave>,
-    query: String,
-    fromLat: Double?,
-    fromLon: Double?,
-    limit: Int = 60,
-): List<CaveHit> {
-    val needle = foldAccents(query.trim())
-    if (needle.isEmpty()) return emptyList()
+/** The entrances with their names already folded, which is nearly all the work of a search. */
+class CaveSearchIndex(caves: List<Cave>) {
 
-    return caves.asSequence()
-        .mapNotNull { cave ->
-            val name = foldAccents(cave.displayName)
-            val ref = cave.registerRef?.let { foldAccents(it) }
+    private class Entry(val cave: Cave, val name: String, val ref: String?)
+
+    private val entries = caves.map { Entry(it, foldAccents(it.displayName), it.registerRef?.let(::foldAccents)) }
+
+    val size: Int get() = entries.size
+
+    /**
+     * Ranks by match quality first, then distance: an exact prefix match for what you typed is
+     * almost always what you meant, even if a substring match happens to be nearer.
+     */
+    fun search(query: String, fromLat: Double, fromLon: Double, limit: Int = 60): List<CaveHit> {
+        val needle = foldAccents(query)
+        if (needle.isEmpty()) return emptyList()
+
+        class Match(val rank: Int, val distance: Double, val entry: Entry)
+        val matches = entries.mapNotNull { e ->
             val rank = when {
-                name.startsWith(needle) -> 0
-                ref != null && ref.startsWith(needle) -> 1
-                name.contains(needle) -> 2
-                ref != null && ref.contains(needle) -> 3
+                e.name.startsWith(needle) -> 0
+                e.ref != null && e.ref.startsWith(needle) -> 1
+                needle in e.name -> 2
+                e.ref != null && needle in e.ref -> 3
                 else -> return@mapNotNull null
             }
-            val distance = if (fromLat != null && fromLon != null) {
-                haversineMetres(fromLat, fromLon, cave.lat, cave.lon)
-            } else {
-                null
+            Match(rank, haversineMetres(fromLat, fromLon, e.cave.lat, e.cave.lon), e)
+        }.sortedWith(compareBy({ it.rank }, { it.distance }))
+
+        // Big caves have a dozen entrances under one name, rows nobody can tell apart. Distinctly
+        // named entrances keep their own row, and so do namesakes elsewhere or with another number.
+        class Group(var best: Match, var count: Int = 1)
+        val groups = LinkedHashMap<String, MutableList<Group>>()
+        val rows = ArrayList<Group>()
+        for (m in matches) {
+            val sameName = groups.getOrPut(m.entry.name) { ArrayList(1) }
+            val group = sameName.firstOrNull { g ->
+                val a = g.best.entry
+                (a.ref == null || m.entry.ref == null || a.ref == m.entry.ref) &&
+                    haversineMetres(a.cave.lat, a.cave.lon, m.entry.cave.lat, m.entry.cave.lon) < SAME_CAVE_M
             }
-            Triple(rank, distance ?: Double.MAX_VALUE, CaveHit(cave, distance))
+            if (group == null) {
+                Group(m).also { sameName += it; rows += it }
+            } else {
+                group.count++
+                // The nearest entrance, unless only a farther one is linked to the register.
+                if (group.best.entry.ref == null && m.entry.ref != null) group.best = m
+            }
         }
-        .sortedWith(compareBy({ it.first }, { it.second }))
-        .map { it.third }
-        .take(limit)
-        .toList()
+        return rows.take(limit).map { CaveHit(it.best.entry.cave, it.best.distance, it.count) }
+    }
+
+    private companion object {
+        const val SAME_CAVE_M = 2_000.0
+    }
 }
 
 private const val EARTH_RADIUS_M = 6_371_000.0
