@@ -17,6 +17,8 @@ setWorkerUrl(url('/maplibre-gl-worker.mjs'));
 
 let map;
 let loaded = false;
+let shown = false;
+let opening;
 let rasters = [];
 const waiting = [];
 
@@ -97,13 +99,16 @@ const calls = {
     map.getSource('me').setData({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: [lon, lat] } });
   },
   move({ lat, lon, minMpp }) {
+    opening = null;
     const zoom = minMpp ? Math.max(map.getZoom(), toZoom(minMpp)) : map.getZoom();
     map.easeTo({ center: [lon, lat], zoom, duration: 1000 });
   },
   frame({ west, south, east, north }) {
+    opening = null;
     map.fitBounds([[west, south], [east, north]], { pitch: map.getPitch(), bearing: map.getBearing(), duration: 1000, maxZoom: 17 });
   },
   follow({ lat, lon, bearing }) {
+    opening = null;
     map.easeTo({ center: [lon, lat], bearing: bearing ?? map.getBearing(), duration: 400 });
   },
   bearing(bearing) { map.easeTo({ bearing, duration: 350 }); },
@@ -111,10 +116,10 @@ const calls = {
 };
 
 function start({ lat, lon, mpp, bearing }) {
+  opening = { center: [lon, lat], zoom: toZoom(mpp) };
   map = new GlMap({
     container: 'map',
-    center: [lon, lat],
-    zoom: toZoom(mpp),
+    ...opening,
     bearing,
     maxPitch: 75,
     maxZoom: 18.5,
@@ -138,12 +143,13 @@ function start({ lat, lon, mpp, bearing }) {
     addContent();
     loaded = true;
     waiting.splice(0).forEach(([fn, arg]) => calls[fn](arg));
-    let shown = false;
     const show = () => {
       if (shown) return;
       shown = true;
       App.shown();
-      map.easeTo({ pitch: PITCH, duration: 900 });
+      // Arriving heights lift the ground towards the camera, which MapLibre counts as zooming in.
+      // Unless the map has been sent elsewhere since, go back to the view it was opened with.
+      map.easeTo({ pitch: PITCH, duration: 900, ...(opening && { center: opening.center, zoom: opening.zoom }) });
     };
     map.once('idle', show);
     setTimeout(show, 4000);
@@ -152,6 +158,7 @@ function start({ lat, lon, mpp, bearing }) {
   map.on('dragstart', () => App.dragged());
   map.on('rotate', e => App.rotated(map.getBearing(), !!e.originalEvent));
   map.on('moveend', () => {
+    if (!shown) return;
     const c = map.getCenter();
     App.moved(c.lat, c.lng, toMpp(map.getZoom()));
   });
